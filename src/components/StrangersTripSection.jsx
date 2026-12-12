@@ -1,0 +1,433 @@
+import React, { useMemo, useState } from 'react';
+import confetti from 'canvas-confetti';
+import {
+  ArrowUpRight,
+  EyeOff,
+  Gift,
+  HelpCircle,
+  Search,
+  ShieldAlert,
+  Sparkles,
+  Users,
+} from 'lucide-react';
+import { MISSIONS, ROAST_BADGES } from '../data/missions';
+
+const TIME_SLOTS = [
+  'This Weekend · Morning Batch',
+  'This Weekend · Sunset Batch',
+  'Next Weekend · Sunrise Crew',
+];
+
+const SURPRISE_REWARDS = [
+  'Free GoPro POV Jump Video',
+  'VIP First-Jump Priority Slot',
+  'Complimentary Riverside Bonfire & Chai Pass',
+  'Free Polaroid Squad Souvenir Pack',
+];
+
+const INITIAL_STRANGERS = [
+  { id: 's1', name: 'Aarav (Delhi)', vibe: 'Thrill Seeker', secretBadge: 'sher' },
+  { id: 's2', name: 'Meera (Chandigarh)', vibe: 'First-Timer', secretBadge: 'fattu' },
+  { id: 's3', name: 'Kabir (Jaipur)', vibe: 'Solo Backpacker', secretBadge: 'kanjoos' },
+  { id: 's4', name: 'Riya (Pune)', vibe: 'Weekend Explorer', secretBadge: 'sher' },
+  { id: 's5', name: 'Dev (Noida)', vibe: 'Adrenaline Junkie', secretBadge: 'fattu' },
+  { id: 's6', name: 'Sana (Mumbai)', vibe: 'Reel Creator', secretBadge: 'drama' },
+  { id: 's7', name: 'Vikram (Gurgaon)', vibe: 'Calm & Steady', secretBadge: 'sher' },
+  { id: 's8', name: 'Ananya (Dehradun)', vibe: 'Mountain Kid', secretBadge: 'sher' },
+  { id: 's9', name: 'Rohan (Lucknow)', vibe: 'Chill Explorer', secretBadge: 'sher' },
+  { id: 's10', name: 'Tara (Bengaluru)', vibe: 'Solo Flyer', secretBadge: 'sher' },
+  { id: 's11', name: 'Kunal (Indore)', vibe: 'Hype Starter', secretBadge: 'sher' },
+  { id: 's12', name: 'Naina (Ahmedabad)', vibe: 'GoPro Ready', secretBadge: 'sher' },
+];
+
+export default function StrangersTripSection({ onIncrementMetric }) {
+  const [selectedMissionId, setSelectedMissionId] = useState(MISSIONS[0].id);
+  const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
+  const [userName, setUserName] = useState('');
+  const [hasJoined, setHasJoined] = useState(false);
+  const [strangers, setStrangers] = useState(INITIAL_STRANGERS);
+
+  // Secret Fattu Guess Game
+  const [guessedId, setGuessedId] = useState(null);
+  const [revealResult, setRevealResult] = useState(null); // 'won' | 'escaped' | null
+  const [rewardWon, setRewardWon] = useState(SURPRISE_REWARDS[0]);
+
+  // Post-Trip Strangers Vote
+  const [postVotes, setPostVotes] = useState({});
+
+  const mission = useMemo(
+    () => MISSIONS.find((m) => m.id === selectedMissionId) || MISSIONS[0],
+    [selectedMissionId]
+  );
+
+  // Hidden badge counts shown to everyone WITHOUT revealing who has them
+  const hiddenCounts = useMemo(() => {
+    const counts = { fattu: 0, kanjoos: 0, drama: 0, sher: 0 };
+    strangers.forEach((s) => {
+      counts[s.secretBadge] = (counts[s.secretBadge] || 0) + 1;
+    });
+    return counts;
+  }, [strangers]);
+
+  const handleJoinStrangers = (e) => {
+    e.preventDefault();
+    const trimmed = userName.trim() || 'You (Solo Explorer)';
+    if (strangers.length >= 20) return;
+
+    if (!hasJoined) {
+      setStrangers((prev) => [
+        { id: 's-you', name: `${trimmed} (You)`, vibe: 'Matched Solo', secretBadge: 'sher' },
+        ...prev,
+      ]);
+      setHasJoined(true);
+      confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+      onIncrementMetric('squadsLocked');
+    }
+  };
+
+  const handleLockGuess = () => {
+    if (!guessedId) return;
+    const target = strangers.find((s) => s.id === guessedId);
+    if (!target) return;
+
+    if (target.secretBadge === 'fattu') {
+      const randomReward =
+        SURPRISE_REWARDS[Math.floor(Math.random() * SURPRISE_REWARDS.length)];
+      setRewardWon(randomReward);
+      setRevealResult('won');
+      confetti({ particleCount: 80, spread: 75, origin: { y: 0.65 } });
+    } else {
+      // Nobody caught the real Fattu — real Fattu clears their tag!
+      setRevealResult('escaped');
+      setStrangers((prev) =>
+        prev.map((s) =>
+          s.secretBadge === 'fattu' ? { ...s, secretBadge: 'sher', clearedTag: true } : s
+        )
+      );
+    }
+  };
+
+  const handlePostVote = (personId, badgeId) => {
+    setPostVotes((prev) => ({ ...prev, [personId]: badgeId }));
+  };
+
+  const handleBookSolo = () => {
+    onIncrementMetric('bucketlisttClicks');
+    window.open(mission.bucketlisttUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  return (
+    <section
+      id="strangers-trip-section"
+      className="relative z-30 bg-[#F7F7F5] text-[#111111] py-20 sm:py-28 px-5 sm:px-10 border-t border-black/10"
+    >
+      <div className="max-w-6xl mx-auto">
+        {/* KILN Studio Editorial Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-black/10">
+          <div>
+            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#EA493A] block mb-3">
+              SOLO EXPLORERS · MAX 20 STRANGERS PER TRIP
+            </span>
+            <h2 className="text-4xl sm:text-6xl font-normal tracking-[-0.035em] leading-[1.02]">
+              Strangers <span className="text-black/40">Mystery Trip.</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-black/60 mt-3 max-w-2xl leading-relaxed">
+              Apne group ka wait mat karo. Same activity aur same time slot wale strangers ke saath
+              match ho (max 20 log) — aur trip ke dauran{' '}
+              <strong className="text-[#111111]">hidden Fattu ko spot karke surprise reward jeeto</strong>!
+            </p>
+          </div>
+
+          <div className="inline-flex items-center gap-3 bg-white border border-black/10 px-5 py-3 rounded-full self-start shrink-0">
+            <Users className="w-4 h-4 text-[#EA493A]" />
+            <span className="text-xs font-semibold tracking-wide">
+              {strangers.length} / 20 Explorers Matched
+            </span>
+          </div>
+        </div>
+
+        {/* Step 1: Activity & Time Preference Matcher */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-10">
+          {/* Left Column: Match Preferences + Secret Counts */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="bg-white rounded-2xl p-6 sm:p-7 border border-black/8">
+              <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-black/45 block mb-4">
+                01 · PICK YOUR SOLO VIBE
+              </span>
+
+              {/* Activity Pills */}
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-black/60 block mb-2">
+                Activity
+              </label>
+              <div className="flex flex-wrap gap-2 mb-5">
+                {MISSIONS.map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => setSelectedMissionId(m.id)}
+                    className={`px-3.5 py-2 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
+                      selectedMissionId === m.id
+                        ? 'bg-[#111111] text-white border-[#111111]'
+                        : 'bg-[#F7F7F5] text-black/70 border-black/10 hover:border-black/30'
+                    }`}
+                  >
+                    {m.shortLabel}
+                  </button>
+                ))}
+              </div>
+
+              {/* Time Window Pills */}
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-black/60 block mb-2">
+                Same-Time Batch
+              </label>
+              <div className="flex flex-col gap-2 mb-5">
+                {TIME_SLOTS.map((slot) => (
+                  <button
+                    key={slot}
+                    onClick={() => setTimeSlot(slot)}
+                    className={`px-4 py-2.5 rounded-xl text-left text-xs font-medium transition-all cursor-pointer border ${
+                      timeSlot === slot
+                        ? 'bg-[#111111] text-white border-[#111111]'
+                        : 'bg-[#F7F7F5] text-black/75 border-black/10 hover:border-black/30'
+                    }`}
+                  >
+                    {slot}
+                  </button>
+                ))}
+              </div>
+
+              {/* Join Strangers Squad Form */}
+              {!hasJoined ? (
+                <form onSubmit={handleJoinStrangers} className="space-y-3 pt-2">
+                  <input
+                    type="text"
+                    placeholder="Your name & city (e.g. Aryan, Delhi)"
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                    className="w-full bg-[#F7F7F5] rounded-full px-5 py-3 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-[#111111]"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 rounded-full bg-[#EA493A] text-white text-[11px] font-semibold tracking-[0.1em] uppercase hover:bg-[#111111] transition-colors cursor-pointer"
+                  >
+                    Match Me Into Strangers Group →
+                  </button>
+                </form>
+              ) : (
+                <div className="bg-[#111111] text-white rounded-2xl p-4 text-xs flex items-center justify-between">
+                  <span>
+                    Matched into <strong>{mission.shortLabel}</strong> ({timeSlot})
+                  </span>
+                  <span className="text-[#EA493A] font-bold uppercase tracking-wider text-[10px]">
+                    LIVE ✓
+                  </span>
+                </div>
+              )}
+
+              <button
+                onClick={handleBookSolo}
+                className="mt-3 w-full py-3.5 rounded-full bg-white border border-black/15 text-[#111111] text-[11px] font-semibold tracking-[0.1em] uppercase flex items-center justify-center gap-1.5 hover:bg-[#111111] hover:text-white transition-colors cursor-pointer"
+              >
+                Lock Solo Spot (10% · ₹{mission.lockPrice}) on Bucketlistt
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {/* Studio Grey Card: Hidden Badge Radar (NO NAMES REVEALED!) */}
+            <div className="bg-[#D0D3D6] rounded-2xl p-6 sm:p-7 border border-black/8">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-black/55">
+                  SECRET GROUP RADAR
+                </span>
+                <EyeOff className="w-4 h-4 text-black/55" />
+              </div>
+              <h3 className="text-2xl font-normal tracking-[-0.02em] text-[#111111]">
+                Hidden Tags Inside This Group
+              </h3>
+              <p className="text-xs text-black/65 mt-1.5 leading-relaxed">
+                Group mein kitne Fattu ya Kanjoos hain sabko dikhega — par{' '}
+                <strong>KAUN HAI yeh kisi ko nahi pata!</strong>
+              </p>
+
+              <div className="grid grid-cols-3 gap-2.5 mt-5">
+                <div className="bg-white rounded-xl p-3.5 text-center">
+                  <div className="text-2xl font-semibold text-[#EA493A]">{hiddenCounts.fattu}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
+                    🐔 Fattu
+                  </div>
+                </div>
+                <div className="bg-white rounded-xl p-3.5 text-center">
+                  <div className="text-2xl font-semibold text-[#111111]">{hiddenCounts.kanjoos}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
+                    💸 Kanjoos
+                  </div>
+                </div>
+                <div className="bg-white rounded-xl p-3.5 text-center">
+                  <div className="text-2xl font-semibold text-[#111111]">{hiddenCounts.drama}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
+                    🎭 Drama
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 bg-white/80 rounded-xl p-3.5 text-[11px] text-black/75 leading-relaxed">
+                <strong>Rule:</strong> Trip ke dauran sahi Fattu ko spot kiya toh{' '}
+                <strong>Surprise Experience Reward</strong> (no discounts). Agar kisi ne nahi pakda
+                toh uska <strong>Fattu tag hamesha ke liye hat jayega!</strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Strangers Roster + Guess The Fattu + Post-Trip Vote */}
+          <div className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-black/8 flex flex-col justify-between">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-black/10">
+                <div>
+                  <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-black/45">
+                    02 · SPOT THE HIDDEN FATTU & POST-TRIP VOTE
+                  </span>
+                  <h3 className="text-2xl font-normal tracking-[-0.02em] mt-1">
+                    {mission.shortLabel} · {strangers.length}/20 Strangers
+                  </h3>
+                </div>
+
+                {guessedId && !revealResult && (
+                  <button
+                    onClick={handleLockGuess}
+                    className="inline-flex items-center gap-1.5 bg-[#EA493A] text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-[#111111] transition-colors cursor-pointer"
+                  >
+                    <Search className="w-3.5 h-3.5" />
+                    Reveal My Guess
+                  </button>
+                )}
+              </div>
+
+              {/* Reveal Banner */}
+              {revealResult === 'won' && (
+                <div className="mt-5 bg-[#111111] text-white rounded-2xl p-5 flex items-start gap-3.5">
+                  <Gift className="w-6 h-6 text-[#EA493A] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-widest text-[#EA493A]">
+                      NAILED IT · YOU SPOTTED THE HIDDEN FATTU!
+                    </div>
+                    <p className="text-sm font-medium mt-1">
+                      Surprise Reward Unlocked: <strong>{rewardWon}</strong> (Valid on this trip or
+                      your next Bucketlistt mission!)
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {revealResult === 'escaped' && (
+                <div className="mt-5 bg-[#F7F7F5] border border-black/15 rounded-2xl p-5 flex items-start gap-3.5">
+                  <Sparkles className="w-6 h-6 text-[#111111] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-widest text-[#111111]">
+                      WRONG GUESS · THE FATTU ESCAPED UNDETECTED!
+                    </div>
+                    <p className="text-xs text-black/70 mt-1">
+                      Kisi ne unhe nahi pakda — isliye hidden Fattu ka tag{' '}
+                      <strong>successfully remove</strong> ho gaya!
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Strangers List (Hairline Studio Rows) */}
+              <div className="mt-5 divide-y divide-black/10 border-t border-b border-black/10 max-h-[500px] overflow-y-auto pr-1">
+                {strangers.map((person) => {
+                  const isSelectedGuess = guessedId === person.id;
+                  const votedBadgeId = postVotes[person.id];
+                  const votedBadge = ROAST_BADGES.find((b) => b.id === votedBadgeId);
+
+                  return (
+                    <div
+                      key={person.id}
+                      className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-[#F3F4F6] text-[#111111] text-xs font-semibold flex items-center justify-center shrink-0">
+                          {person.name.charAt(0)}
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium flex items-center gap-2">
+                            {person.name}
+                            {person.clearedTag && (
+                              <span className="bg-[#111111] text-white text-[9px] font-semibold px-2 py-0.5 rounded-full uppercase">
+                                TAG CLEARED ✓
+                              </span>
+                            )}
+                            {revealResult && person.secretBadge === 'fattu' && !person.clearedTag && (
+                              <span className="bg-[#EA493A] text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">
+                                WAS HIDDEN FATTU 🐔
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-black/45 flex items-center gap-1.5">
+                            <span>{person.vibe}</span>
+                            <span>·</span>
+                            <span className="inline-flex items-center gap-0.5">
+                              <HelpCircle className="w-3 h-3" />
+                              Secret Tag Hidden
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Guess Button + Post-Trip Quick Vote */}
+                      <div className="flex flex-wrap items-center gap-1.5 self-end sm:self-center">
+                        <button
+                          onClick={() => {
+                            setGuessedId(person.id);
+                            setRevealResult(null);
+                          }}
+                          className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-wider uppercase transition-colors cursor-pointer border ${
+                            isSelectedGuess
+                              ? 'bg-[#EA493A] text-white border-[#EA493A]'
+                              : 'bg-white text-black/70 border-black/15 hover:border-black/40'
+                          }`}
+                        >
+                          {isSelectedGuess ? 'Suspect Selected' : 'Spot as Fattu?'}
+                        </button>
+
+                        {/* Post-trip quick roast vote */}
+                        <div className="flex items-center gap-1 bg-[#F7F7F5] p-1 rounded-full">
+                          {ROAST_BADGES.map((b) => (
+                            <button
+                              key={b.id}
+                              title={`Post-trip vote: ${b.label}`}
+                              onClick={() => handlePostVote(person.id, b.id)}
+                              className={`w-6 h-6 rounded-full text-[11px] flex items-center justify-center transition-transform cursor-pointer ${
+                                votedBadgeId === b.id
+                                  ? 'bg-[#111111] scale-110'
+                                  : 'opacity-55 hover:opacity-100'
+                              }`}
+                            >
+                              {b.emoji}
+                            </button>
+                          ))}
+                        </div>
+
+                        {votedBadge && (
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-black/60">
+                            {votedBadge.label.split(' ')[1] || votedBadge.label}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-5 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-black/50">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldAlert className="w-3.5 h-3.5 text-[#EA493A]" />
+                Max group size: 20 strangers · Post-trip votes update everyone’s next-trip tag.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
