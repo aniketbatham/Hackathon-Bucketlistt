@@ -2,7 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Flame, X } from 'lucide-react';
 import { BUCKETLISTT_BASE_URL } from '../data/missions';
 
-export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
+export default function Navbar({
+  metrics,
+  activePage,
+  onNavigatePage,
+  onOpenGame,
+  onTrackBucketlistt,
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState('fraidy-cat');
   const [overLightBg, setOverLightBg] = useState(false);
@@ -19,6 +25,10 @@ export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
 
   const scrollToSection = (id) => {
     setMenuOpen(false);
+    if (activePage !== 'home') {
+      onNavigatePage('home', id);
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
@@ -43,7 +53,7 @@ export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
         >
           <span
             className={`text-[30px] sm:text-[36px] font-normal tracking-[-0.04em] leading-none inline-flex items-baseline select-none transition-colors duration-300 ${
-              overLightBg
+              activePage === 'rewards' || overLightBg
                 ? 'text-[#141416]'
                 : 'text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]'
             }`}
@@ -54,7 +64,7 @@ export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
               <svg
                 viewBox="0 0 28 20"
                 className={`absolute -top-[10px] sm:-top-[12px] left-1/2 -translate-x-1/2 w-[18px] sm:w-[22px] h-auto pointer-events-none transition-colors duration-300 ${
-                  overLightBg ? 'text-[#D93829]' : 'text-white'
+                  activePage === 'rewards' || overLightBg ? 'text-[#D93829]' : 'text-white'
                 }`}
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -75,27 +85,46 @@ export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
           </span>
         </button>
 
-        {/* Top-right circular white floating menu pill (exact 1:1 KILN reference) */}
+        {/* Top-right pills: Play Fraidy-Cat | Strangers Trip | Rewards | 2-line menu */}
         <div className="pointer-events-auto flex items-center gap-2.5">
+          <button
+            onClick={() => {
+              setActiveNav('fraidy-cat');
+              if (activePage !== 'home') {
+                onNavigatePage('home', 'game-arena-section');
+              } else {
+                onOpenGame('level1');
+              }
+            }}
+            className={`hidden sm:inline-flex ${pillClass(
+              activePage === 'home' && activeNav === 'fraidy-cat'
+            )}`}
+          >
+            <Flame className="w-3.5 h-3.5" />
+            Play Fraidy-Cat
+          </button>
+
           <button
             onClick={() => {
               setActiveNav('strangers');
               scrollToSection('strangers-trip-section');
             }}
-            className={`hidden md:inline-flex ${pillClass(activeNav === 'strangers')}`}
+            className={`hidden md:inline-flex ${pillClass(
+              activePage === 'home' && activeNav === 'strangers'
+            )}`}
           >
             Strangers Trip
           </button>
 
           <button
             onClick={() => {
-              setActiveNav('fraidy-cat');
-              onOpenGame('level1');
+              setActiveNav('rewards');
+              setMenuOpen(false);
+              onNavigatePage('rewards');
             }}
-            className={`hidden sm:inline-flex ${pillClass(activeNav === 'fraidy-cat')}`}
+            className={`inline-flex ${pillClass(activePage === 'rewards')}`}
           >
-            <Flame className="w-3.5 h-3.5" />
-            Play Fraidy-Cat
+            Rewards
           </button>
 
           <button
@@ -128,7 +157,7 @@ export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
                 { label: '02 — Why Trips Die', id: 'manifesto-section' },
                 { label: '03 — Bucketlistt Missions', id: 'missions-section' },
                 { label: '04 — The Roast Wall', id: 'roast-wall-section' },
-                { label: '05 — Play Squad Game', id: 'game-arena-section' },
+                { label: '05 — Play Fraidy-Cat', id: 'game-arena-section' },
                 { label: '06 — Strangers Mystery Trip', id: 'strangers-trip-section' },
               ].map((item) => (
                 <button
@@ -139,6 +168,15 @@ export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
                   {item.label}
                 </button>
               ))}
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  onNavigatePage('rewards');
+                }}
+                className="text-left text-2xl sm:text-4xl font-light tracking-tight text-[#EA493A] hover:text-white hover:translate-x-2 transition-all cursor-pointer"
+              >
+                07 — Adventure Rewards
+              </button>
             </nav>
 
             {/* Live Impact Numbers (For Judges & Bucketlistt) */}

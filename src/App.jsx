@@ -6,6 +6,7 @@ import MissionsShowcase from './components/MissionsShowcase';
 import RoastWallSection from './components/RoastWallSection';
 import SquadGameArena from './components/SquadGameArena';
 import StrangersTripSection from './components/StrangersTripSection';
+import AdventureRewardsPage from './components/AdventureRewardsPage';
 import { BUCKETLISTT_BASE_URL } from './data/missions';
 import { ArrowUpRight } from 'lucide-react';
 import { fetchCampaignMetrics, syncCampaignMetric } from './lib/supabaseBackend';
@@ -18,6 +19,9 @@ const INITIAL_METRICS = {
 };
 
 export default function App() {
+  const [activePage, setActivePage] = useState(() =>
+    window.location.hash === '#rewards' ? 'rewards' : 'home'
+  );
   const [selectedMissionId, setSelectedMissionId] = useState('rishikesh-bungee');
   const [activeTab, setActiveTab] = useState('level1');
   const [metrics, setMetrics] = useState(() => {
@@ -60,7 +64,32 @@ export default function App() {
     });
   }, []);
 
+  const handleNavigatePage = useCallback((page, targetSectionId = null) => {
+    setActivePage(page);
+    if (page === 'rewards') {
+      window.location.hash = '#rewards';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (window.location.hash === '#rewards') {
+      history.replaceState(null, '', window.location.pathname);
+    }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (targetSectionId) {
+          const el = document.getElementById(targetSectionId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }, []);
+
   const scrollToGame = useCallback((tab = 'level1') => {
+    setActivePage('home');
     setActiveTab(tab);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -84,35 +113,43 @@ export default function App() {
     <div className="min-h-screen w-full bg-[#D0D3D6] text-[#111111] selection:bg-[#111111] selection:text-white">
       <Navbar
         metrics={metrics}
+        activePage={activePage}
+        onNavigatePage={handleNavigatePage}
         onOpenGame={scrollToGame}
         onTrackBucketlistt={() => incrementMetric('bucketlisttClicks')}
       />
 
-      <main>
-        {/* 1. KILN Kinetic Grey Hero + Floating Parallax Cards + Giant White Marquee */}
-        <HeroSection onStartChallenge={() => scrollToGame('level1')} />
+      {activePage === 'rewards' ? (
+        <main>
+          <AdventureRewardsPage onBackHome={() => handleNavigatePage('home')} />
+        </main>
+      ) : (
+        <main>
+          {/* 1. KILN Kinetic Grey Hero + Floating Parallax Cards + Giant White Marquee */}
+          <HeroSection onStartChallenge={() => scrollToGame('level1')} />
 
-        {/* 2. Curved White Arc + Word-by-Word Scrubbed Editorial Statement */}
-        <ManifestoSection />
+          {/* 2. Curved White Arc + Word-by-Word Scrubbed Editorial Statement */}
+          <ManifestoSection />
 
-        {/* 3. Pinned Giant MISSIONS + 3D Vertical Card Stack */}
-        <MissionsShowcase onSelectMission={handleSelectMissionFromShowcase} />
+          {/* 3. Pinned Giant MISSIONS + 3D Vertical Card Stack */}
+          <MissionsShowcase onSelectMission={handleSelectMissionFromShowcase} />
 
-        {/* 4. Dark Tilted Masonry ROAST WALL (KILN ARCHIVE Style) */}
-        <RoastWallSection onOpenRoast={() => scrollToGame('level3')} />
+          {/* 4. Dark Tilted Masonry ROAST WALL (KILN ARCHIVE Style) */}
+          <RoastWallSection onOpenRoast={() => scrollToGame('level3')} />
 
-        {/* 5. Interactive 3-Level Multiplayer Squad Game */}
-        <SquadGameArena
-          selectedMissionId={selectedMissionId}
-          onSelectMissionId={setSelectedMissionId}
-          activeTab={activeTab}
-          onChangeTab={setActiveTab}
-          onIncrementMetric={incrementMetric}
-        />
+          {/* 5. Interactive 3-Level Multiplayer Squad Game */}
+          <SquadGameArena
+            selectedMissionId={selectedMissionId}
+            onSelectMissionId={setSelectedMissionId}
+            activeTab={activeTab}
+            onChangeTab={setActiveTab}
+            onIncrementMetric={incrementMetric}
+          />
 
-        {/* 6. Solo / Strangers Mystery Trip (Max 20 + Secret Fraidy-Cat Spotter) */}
-        <StrangersTripSection onIncrementMetric={incrementMetric} />
-      </main>
+          {/* 6. Solo / Strangers Mystery Trip (Max 20 + Secret Fraidy-Cat Spotter) */}
+          <StrangersTripSection onIncrementMetric={incrementMetric} />
+        </main>
+      )}
 
       {/* Clean Minimal Editorial Footer */}
       <footer className="bg-[#111111] text-white py-12 px-6 sm:px-12">

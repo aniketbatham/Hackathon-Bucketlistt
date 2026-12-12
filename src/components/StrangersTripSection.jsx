@@ -527,10 +527,10 @@ export default function StrangersTripSection({ onIncrementMetric }) {
               </div>
             </div>
 
-            <div className="mt-5 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-black/50">
+            <div className="mt-5 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-black/55">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5 text-[#EA493A]" />
-                Max group size: 20 strangers · Post-trip votes update everyone’s next-trip tag.
+                Max group size: 20 strangers · Suggested tags only — members choose their own votes.
               </span>
             </div>
           </div>

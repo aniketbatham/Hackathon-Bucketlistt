@@ -4,7 +4,7 @@ import { ROAST_BADGES } from '../data/missions';
  * Generates a crisp 1080x1920 (9:16 Instagram Story) PNG Roast/Mission Card
  * and triggers an instant download on mobile or desktop.
  */
-export function downloadStoryPoster({ squadName, mission, players, votes }) {
+export function downloadStoryPoster({ squadName, mission, players, votes, badges = ROAST_BADGES }) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1920;
@@ -71,7 +71,7 @@ export function downloadStoryPoster({ squadName, mission, players, votes }) {
     const badgeId =
       votes[player.id] ||
       (player.status === 'fraidy-cat' ? 'fraidy-cat' : player.status === 'locked' ? 'sher' : 'fraidy-cat');
-    const badge = ROAST_BADGES.find((b) => b.id === badgeId) || ROAST_BADGES[0];
+    const badge = badges.find((b) => b.id === badgeId) || badges[0] || ROAST_BADGES[0];
 
     // Card background
     ctx.fillStyle = '#17171B';
