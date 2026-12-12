@@ -83,21 +83,16 @@ export default function HeroSection({ onStartChallenge }) {
         }}
       />
 
-      {/* Glassmorphic Architectural Pattern Overlay */}
+      {/* Subtle Frosted Glass Grid Overlay */}
       <div className="absolute inset-0 pointer-events-none z-10 overflow-hidden">
-        {/* Subtle frosted glass grid lines */}
         <div
-          className="absolute inset-0 opacity-25"
+          className="absolute inset-0 opacity-20"
           style={{
             backgroundImage:
               'linear-gradient(to right, rgba(255,255,255,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.16) 1px, transparent 1px)',
             backgroundSize: '120px 120px',
           }}
         />
-        {/* Floating frosted glass geometric panels */}
-        <div className="hidden md:block absolute top-[18%] left-[26%] w-56 h-32 rounded-3xl bg-white/[0.06] backdrop-blur-md border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.12)] -rotate-6" />
-        <div className="hidden md:block absolute bottom-[22%] right-[24%] w-64 h-36 rounded-3xl bg-white/[0.07] backdrop-blur-md border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.12)] rotate-3" />
-        <div className="hidden lg:block absolute top-[54%] left-[44%] w-44 h-24 rounded-full bg-white/[0.05] backdrop-blur-sm border border-white/15" />
       </div>
 
       {/* Floating Parallax Card 1 (Glassmorphic frame) */}
