@@ -27,10 +27,10 @@ const SURPRISE_REWARDS = [
 
 const INITIAL_STRANGERS = [
   { id: 's1', name: 'Aarav (Delhi)', vibe: 'Thrill Seeker', secretBadge: 'sher' },
-  { id: 's2', name: 'Meera (Chandigarh)', vibe: 'First-Timer', secretBadge: 'fattu' },
+  { id: 's2', name: 'Meera (Chandigarh)', vibe: 'First-Timer', secretBadge: 'fraidy-cat' },
   { id: 's3', name: 'Kabir (Jaipur)', vibe: 'Solo Backpacker', secretBadge: 'kanjoos' },
   { id: 's4', name: 'Riya (Pune)', vibe: 'Weekend Explorer', secretBadge: 'sher' },
-  { id: 's5', name: 'Dev (Noida)', vibe: 'Adrenaline Junkie', secretBadge: 'fattu' },
+  { id: 's5', name: 'Dev (Noida)', vibe: 'Adrenaline Junkie', secretBadge: 'fraidy-cat' },
   { id: 's6', name: 'Sana (Mumbai)', vibe: 'Reel Creator', secretBadge: 'drama' },
   { id: 's7', name: 'Vikram (Gurgaon)', vibe: 'Calm & Steady', secretBadge: 'sher' },
   { id: 's8', name: 'Ananya (Dehradun)', vibe: 'Mountain Kid', secretBadge: 'sher' },
@@ -47,7 +47,7 @@ export default function StrangersTripSection({ onIncrementMetric }) {
   const [hasJoined, setHasJoined] = useState(false);
   const [strangers, setStrangers] = useState(INITIAL_STRANGERS);
 
-  // Secret Fattu Guess Game
+  // Secret Fraidy-Cat Guess Game
   const [guessedId, setGuessedId] = useState(null);
   const [revealResult, setRevealResult] = useState(null); // 'won' | 'escaped' | null
   const [rewardWon, setRewardWon] = useState(SURPRISE_REWARDS[0]);
@@ -62,7 +62,7 @@ export default function StrangersTripSection({ onIncrementMetric }) {
 
   // Hidden badge counts shown to everyone WITHOUT revealing who has them
   const hiddenCounts = useMemo(() => {
-    const counts = { fattu: 0, kanjoos: 0, drama: 0, sher: 0 };
+    const counts = { 'fraidy-cat': 0, kanjoos: 0, drama: 0, sher: 0 };
     strangers.forEach((s) => {
       counts[s.secretBadge] = (counts[s.secretBadge] || 0) + 1;
     });
@@ -90,18 +90,18 @@ export default function StrangersTripSection({ onIncrementMetric }) {
     const target = strangers.find((s) => s.id === guessedId);
     if (!target) return;
 
-    if (target.secretBadge === 'fattu') {
+    if (target.secretBadge === 'fraidy-cat') {
       const randomReward =
         SURPRISE_REWARDS[Math.floor(Math.random() * SURPRISE_REWARDS.length)];
       setRewardWon(randomReward);
       setRevealResult('won');
       confetti({ particleCount: 80, spread: 75, origin: { y: 0.65 } });
     } else {
-      // Nobody caught the real Fattu — real Fattu clears their tag!
+      // Nobody caught the real Fraidy-Cat — they clear their tag!
       setRevealResult('escaped');
       setStrangers((prev) =>
         prev.map((s) =>
-          s.secretBadge === 'fattu' ? { ...s, secretBadge: 'sher', clearedTag: true } : s
+          s.secretBadge === 'fraidy-cat' ? { ...s, secretBadge: 'sher', clearedTag: true } : s
         )
       );
     }
@@ -119,7 +119,7 @@ export default function StrangersTripSection({ onIncrementMetric }) {
   return (
     <section
       id="strangers-trip-section"
-      className="relative z-30 bg-[#F7F7F5] text-[#111111] py-20 sm:py-28 px-5 sm:px-10 border-t border-black/10"
+      className="relative z-30 bg-[#F3F1EC] text-[#141416] py-20 sm:py-28 px-5 sm:px-10 border-t border-black/10"
     >
       <div className="max-w-6xl mx-auto">
         {/* KILN Studio Editorial Header */}
@@ -131,10 +131,12 @@ export default function StrangersTripSection({ onIncrementMetric }) {
             <h2 className="text-4xl sm:text-6xl font-normal tracking-[-0.035em] leading-[1.02]">
               Strangers <span className="text-black/40">Mystery Trip.</span>
             </h2>
-            <p className="text-xs sm:text-sm text-black/60 mt-3 max-w-2xl leading-relaxed">
-              Apne group ka wait mat karo. Same activity aur same time slot wale strangers ke saath
-              match ho (max 20 log) — aur trip ke dauran{' '}
-              <strong className="text-[#111111]">hidden Fattu ko spot karke surprise reward jeeto</strong>!
+            <p className="text-xs sm:text-sm text-black/65 mt-3 max-w-2xl leading-relaxed">
+              Don&apos;t wait on your group. Match with solo explorers picking the same activity and
+              time slot (max 20 people) — and{' '}
+              <strong className="text-[#141416]">
+                spot the hidden Fraidy-Cat during the trip to win a surprise reward!
+              </strong>
             </p>
           </div>
 
@@ -166,8 +168,8 @@ export default function StrangersTripSection({ onIncrementMetric }) {
                     onClick={() => setSelectedMissionId(m.id)}
                     className={`px-3.5 py-2 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
                       selectedMissionId === m.id
-                        ? 'bg-[#111111] text-white border-[#111111]'
-                        : 'bg-[#F7F7F5] text-black/70 border-black/10 hover:border-black/30'
+                        ? 'bg-[#141416] text-white border-[#141416]'
+                        : 'bg-[#FAF9F6] text-black/70 border-black/10 hover:border-black/30'
                     }`}
                   >
                     {m.shortLabel}
@@ -186,8 +188,8 @@ export default function StrangersTripSection({ onIncrementMetric }) {
                     onClick={() => setTimeSlot(slot)}
                     className={`px-4 py-2.5 rounded-xl text-left text-xs font-medium transition-all cursor-pointer border ${
                       timeSlot === slot
-                        ? 'bg-[#111111] text-white border-[#111111]'
-                        : 'bg-[#F7F7F5] text-black/75 border-black/10 hover:border-black/30'
+                        ? 'bg-[#141416] text-white border-[#141416]'
+                        : 'bg-[#FAF9F6] text-black/75 border-black/10 hover:border-black/30'
                     }`}
                   >
                     {slot}
@@ -203,17 +205,17 @@ export default function StrangersTripSection({ onIncrementMetric }) {
                     placeholder="Your name & city (e.g. Aryan, Delhi)"
                     value={userName}
                     onChange={(e) => setUserName(e.target.value)}
-                    className="w-full bg-[#F7F7F5] rounded-full px-5 py-3 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-[#111111]"
+                    className="w-full bg-[#FAF9F6] border border-black/10 rounded-full px-5 py-3 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-[#141416]"
                   />
                   <button
                     type="submit"
-                    className="w-full py-3.5 rounded-full bg-[#EA493A] text-white text-[11px] font-semibold tracking-[0.1em] uppercase hover:bg-[#111111] transition-colors cursor-pointer"
+                    className="w-full py-3.5 rounded-full bg-[#EA493A] text-white text-[11px] font-semibold tracking-[0.1em] uppercase hover:bg-[#141416] transition-colors cursor-pointer"
                   >
                     Match Me Into Strangers Group →
                   </button>
                 </form>
               ) : (
-                <div className="bg-[#111111] text-white rounded-2xl p-4 text-xs flex items-center justify-between">
+                <div className="bg-[#141416] text-white rounded-2xl p-4 text-xs flex items-center justify-between">
                   <span>
                     Matched into <strong>{mission.shortLabel}</strong> ({timeSlot})
                   </span>
@@ -225,65 +227,69 @@ export default function StrangersTripSection({ onIncrementMetric }) {
 
               <button
                 onClick={handleBookSolo}
-                className="mt-3 w-full py-3.5 rounded-full bg-white border border-black/15 text-[#111111] text-[11px] font-semibold tracking-[0.1em] uppercase flex items-center justify-center gap-1.5 hover:bg-[#111111] hover:text-white transition-colors cursor-pointer"
+                className="mt-3 w-full py-3.5 rounded-full bg-white border border-black/15 text-[#141416] text-[11px] font-semibold tracking-[0.1em] uppercase flex items-center justify-center gap-1.5 hover:bg-[#141416] hover:text-white transition-colors cursor-pointer"
               >
-                Lock Solo Spot (10% · ₹{mission.lockPrice}) on Bucketlistt
+                Book Solo Spot on Bucketlistt
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            {/* Studio Grey Card: Hidden Badge Radar (NO NAMES REVEALED!) */}
-            <div className="bg-[#D0D3D6] rounded-2xl p-6 sm:p-7 border border-black/8">
+            {/* Studio Stone Card: Hidden Badge Radar (NO NAMES REVEALED!) */}
+            <div className="bg-[#EAE7E1] rounded-2xl p-6 sm:p-7 border border-black/8">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-black/55">
                   SECRET GROUP RADAR
                 </span>
                 <EyeOff className="w-4 h-4 text-black/55" />
               </div>
-              <h3 className="text-2xl font-normal tracking-[-0.02em] text-[#111111]">
+              <h3 className="text-2xl font-normal tracking-[-0.02em] text-[#141416]">
                 Hidden Tags Inside This Group
               </h3>
               <p className="text-xs text-black/65 mt-1.5 leading-relaxed">
-                Group mein kitne Fattu ya Kanjoos hain sabko dikhega — par{' '}
-                <strong>KAUN HAI yeh kisi ko nahi pata!</strong>
+                Everyone sees how many Fraidy-Cats or Cheapskates are in the group —{' '}
+                <strong>but nobody knows WHO they are!</strong>
               </p>
 
               <div className="grid grid-cols-3 gap-2.5 mt-5">
                 <div className="bg-white rounded-xl p-3.5 text-center">
-                  <div className="text-2xl font-semibold text-[#EA493A]">{hiddenCounts.fattu}</div>
+                  <div className="text-2xl font-semibold text-[#EA493A]">
+                    {hiddenCounts['fraidy-cat']}
+                  </div>
                   <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
-                    🐔 Fattu
+                    🐔 Fraidy-Cat
                   </div>
                 </div>
                 <div className="bg-white rounded-xl p-3.5 text-center">
-                  <div className="text-2xl font-semibold text-[#111111]">{hiddenCounts.kanjoos}</div>
+                  <div className="text-2xl font-semibold text-[#141416]">
+                    {hiddenCounts.kanjoos}
+                  </div>
                   <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
-                    💸 Kanjoos
+                    💸 Cheapskate
                   </div>
                 </div>
                 <div className="bg-white rounded-xl p-3.5 text-center">
-                  <div className="text-2xl font-semibold text-[#111111]">{hiddenCounts.drama}</div>
+                  <div className="text-2xl font-semibold text-[#141416]">{hiddenCounts.drama}</div>
                   <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
                     🎭 Drama
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 bg-white/80 rounded-xl p-3.5 text-[11px] text-black/75 leading-relaxed">
-                <strong>Rule:</strong> Trip ke dauran sahi Fattu ko spot kiya toh{' '}
-                <strong>Surprise Experience Reward</strong> (no discounts). Agar kisi ne nahi pakda
-                toh uska <strong>Fattu tag hamesha ke liye hat jayega!</strong>
+              <div className="mt-4 bg-white/85 rounded-xl p-3.5 text-[11px] text-black/75 leading-relaxed">
+                <strong>Rule:</strong> Spot the real Fraidy-Cat during the trip to win a{' '}
+                <strong>Surprise Experience Reward</strong> (no discounts). If nobody catches them,
+                their <strong>Fraidy-Cat tag is cleared forever!</strong>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Strangers Roster + Guess The Fattu + Post-Trip Vote */}
+          {/* Right Column: Strangers Roster + Spot The Fraidy-Cat + Post-Trip Vote */}
           <div className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-black/8 flex flex-col justify-between">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-black/10">
                 <div>
                   <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-black/45">
-                    02 · SPOT THE HIDDEN FATTU & POST-TRIP VOTE
+                    02 · SPOT THE HIDDEN FRAIDY-CAT & POST-TRIP VOTE
                   </span>
                   <h3 className="text-2xl font-normal tracking-[-0.02em] mt-1">
                     {mission.shortLabel} · {strangers.length}/20 Strangers
@@ -293,7 +299,7 @@ export default function StrangersTripSection({ onIncrementMetric }) {
                 {guessedId && !revealResult && (
                   <button
                     onClick={handleLockGuess}
-                    className="inline-flex items-center gap-1.5 bg-[#EA493A] text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-[#111111] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-[#EA493A] text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-[#141416] transition-colors cursor-pointer"
                   >
                     <Search className="w-3.5 h-3.5" />
                     Reveal My Guess
@@ -303,11 +309,11 @@ export default function StrangersTripSection({ onIncrementMetric }) {
 
               {/* Reveal Banner */}
               {revealResult === 'won' && (
-                <div className="mt-5 bg-[#111111] text-white rounded-2xl p-5 flex items-start gap-3.5">
+                <div className="mt-5 bg-[#141416] text-white rounded-2xl p-5 flex items-start gap-3.5">
                   <Gift className="w-6 h-6 text-[#EA493A] shrink-0 mt-0.5" />
                   <div>
                     <div className="text-xs font-bold uppercase tracking-widest text-[#EA493A]">
-                      NAILED IT · YOU SPOTTED THE HIDDEN FATTU!
+                      NAILED IT · YOU SPOTTED THE HIDDEN FRAIDY-CAT!
                     </div>
                     <p className="text-sm font-medium mt-1">
                       Surprise Reward Unlocked: <strong>{rewardWon}</strong> (Valid on this trip or
@@ -318,15 +324,15 @@ export default function StrangersTripSection({ onIncrementMetric }) {
               )}
 
               {revealResult === 'escaped' && (
-                <div className="mt-5 bg-[#F7F7F5] border border-black/15 rounded-2xl p-5 flex items-start gap-3.5">
-                  <Sparkles className="w-6 h-6 text-[#111111] shrink-0 mt-0.5" />
+                <div className="mt-5 bg-[#FAF9F6] border border-black/15 rounded-2xl p-5 flex items-start gap-3.5">
+                  <Sparkles className="w-6 h-6 text-[#141416] shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold uppercase tracking-widest text-[#111111]">
-                      WRONG GUESS · THE FATTU ESCAPED UNDETECTED!
+                    <div className="text-xs font-bold uppercase tracking-widest text-[#141416]">
+                      WRONG GUESS · THE FRAIDY-CAT ESCAPED UNDETECTED!
                     </div>
                     <p className="text-xs text-black/70 mt-1">
-                      Kisi ne unhe nahi pakda — isliye hidden Fattu ka tag{' '}
-                      <strong>successfully remove</strong> ho gaya!
+                      Nobody spotted them — so the hidden Fraidy-Cat’s tag has been{' '}
+                      <strong>successfully cleared!</strong>
                     </p>
                   </div>
                 </div>
@@ -345,22 +351,24 @@ export default function StrangersTripSection({ onIncrementMetric }) {
                       className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-[#F3F4F6] text-[#111111] text-xs font-semibold flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#FAF9F6] border border-black/8 text-[#141416] text-xs font-semibold flex items-center justify-center shrink-0">
                           {person.name.charAt(0)}
                         </div>
                         <div>
                           <div className="text-sm font-medium flex items-center gap-2">
                             {person.name}
                             {person.clearedTag && (
-                              <span className="bg-[#111111] text-white text-[9px] font-semibold px-2 py-0.5 rounded-full uppercase">
+                              <span className="bg-[#141416] text-white text-[9px] font-semibold px-2 py-0.5 rounded-full uppercase">
                                 TAG CLEARED ✓
                               </span>
                             )}
-                            {revealResult && person.secretBadge === 'fattu' && !person.clearedTag && (
-                              <span className="bg-[#EA493A] text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">
-                                WAS HIDDEN FATTU 🐔
-                              </span>
-                            )}
+                            {revealResult &&
+                              person.secretBadge === 'fraidy-cat' &&
+                              !person.clearedTag && (
+                                <span className="bg-[#EA493A] text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">
+                                  WAS HIDDEN FRAIDY-CAT 🐔
+                                </span>
+                              )}
                           </div>
                           <div className="text-[11px] text-black/45 flex items-center gap-1.5">
                             <span>{person.vibe}</span>
@@ -386,11 +394,11 @@ export default function StrangersTripSection({ onIncrementMetric }) {
                               : 'bg-white text-black/70 border-black/15 hover:border-black/40'
                           }`}
                         >
-                          {isSelectedGuess ? 'Suspect Selected' : 'Spot as Fattu?'}
+                          {isSelectedGuess ? 'Suspect Selected' : 'Spot as Fraidy-Cat?'}
                         </button>
 
                         {/* Post-trip quick roast vote */}
-                        <div className="flex items-center gap-1 bg-[#F7F7F5] p-1 rounded-full">
+                        <div className="flex items-center gap-1 bg-[#FAF9F6] p-1 rounded-full">
                           {ROAST_BADGES.map((b) => (
                             <button
                               key={b.id}
@@ -398,7 +406,7 @@ export default function StrangersTripSection({ onIncrementMetric }) {
                               onClick={() => handlePostVote(person.id, b.id)}
                               className={`w-6 h-6 rounded-full text-[11px] flex items-center justify-center transition-transform cursor-pointer ${
                                 votedBadgeId === b.id
-                                  ? 'bg-[#111111] scale-110'
+                                  ? 'bg-[#141416] scale-110'
                                   : 'opacity-55 hover:opacity-100'
                               }`}
                             >

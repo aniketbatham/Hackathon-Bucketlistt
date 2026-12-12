@@ -75,9 +75,9 @@ export default function RoastWallSection({ onOpenRoast }) {
         <h2 className="text-[13vw] sm:text-[10.5vw] font-normal tracking-[-0.03em] leading-none text-white drop-shadow-[0_10px_40px_rgba(0,0,0,0.65)] uppercase select-none">
           ROAST WALL
         </h2>
-        <p className="mt-4 text-xs sm:text-sm text-white/85 bg-black/55 backdrop-blur-md px-4 py-2 rounded-full border border-white/15">
-          Get stamped <strong className="text-[#FF3B30]">FATTU 🐔</strong> or{' '}
-          <strong className="text-[#FBBF24]">KANJOOS 💸</strong> — remove it ONLY on your next Bucketlistt trip.
+        <p className="mt-4 text-xs sm:text-sm text-white/85 bg-black/60 backdrop-blur-md px-5 py-2.5 rounded-full border border-white/15">
+          Get stamped <strong className="text-[#EA493A]">FRAIDY-CAT 🐔</strong> or{' '}
+          <strong className="text-[#FBBF24]">CHIEF CHEAPSKATE 💸</strong> — remove it ONLY on your next Bucketlistt trip.
         </p>
         <button
           onClick={onOpenRoast}

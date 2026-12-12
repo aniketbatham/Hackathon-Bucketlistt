@@ -75,7 +75,7 @@ export default function HeroSection({ onStartChallenge }) {
           <span className="text-[8px] font-bold tracking-wider uppercase text-white">LIVE</span>
         </div>
         <div className="absolute bottom-2 left-2 bg-white/90 backdrop-blur-sm text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full text-[#111111]">
-          ₹150 LOCK (10%)
+          GANGA RAFTING
         </div>
       </div>
 
@@ -93,8 +93,8 @@ export default function HeroSection({ onStartChallenge }) {
           <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] animate-ping" />
           <span className="text-[8px] font-bold tracking-wider uppercase text-white">LIVE</span>
         </div>
-        <div className="absolute bottom-2 left-2 bg-[#111111]/85 text-white text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full">
-          NO FATTU ALLOWED
+        <div className="absolute bottom-2 left-2 bg-[#141416]/85 text-white text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full">
+          NO FRAIDY-CATS
         </div>
       </div>
 
@@ -174,10 +174,10 @@ export default function HeroSection({ onStartChallenge }) {
       <div className="absolute bottom-14 sm:bottom-16 left-0 right-0 z-40 flex flex-col items-center gap-4 px-4">
         <button
           onClick={onStartChallenge}
-          className="inline-flex items-center gap-2 bg-[#111111] text-white text-xs sm:text-sm font-semibold tracking-[0.06em] uppercase px-6 py-3.5 rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.22)] hover:bg-[#FF3B30] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 bg-[#141416] text-white text-xs sm:text-sm font-semibold tracking-[0.06em] uppercase px-6 py-3.5 rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.28)] hover:bg-[#EA493A] hover:scale-105 active:scale-95 transition-all cursor-pointer"
         >
-          <Flame className="w-4 h-4 text-[#FF3B30] group-hover:text-white" />
-          Throw a Fattu Challenge Now
+          <Flame className="w-4 h-4 text-[#EA493A]" />
+          Start Fraidy-Cat Challenge
           <ArrowRight className="w-4 h-4" />
         </button>
 

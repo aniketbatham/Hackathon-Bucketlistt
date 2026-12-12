@@ -18,9 +18,9 @@ import { downloadStoryPoster } from '../utils/posterGenerator';
 
 const DEFAULT_PLAYERS = [
   { id: 'p1', name: 'You (Captain)', status: 'locked', role: 'Mission Starter', redeemed: false },
-  { id: 'p2', name: 'Aman', status: 'pending', role: 'At Risk of Fattu', redeemed: false },
-  { id: 'p3', name: 'Rohit', status: 'pending', role: 'At Risk of Fattu', redeemed: false },
-  { id: 'p4', name: 'Kabir', status: 'fattu', role: 'Chickened Out', redeemed: false },
+  { id: 'p2', name: 'Aman', status: 'pending', role: 'At Risk of Fraidy-Cat', redeemed: false },
+  { id: 'p3', name: 'Rohit', status: 'pending', role: 'At Risk of Fraidy-Cat', redeemed: false },
+  { id: 'p4', name: 'Kabir', status: 'fraidy-cat', role: 'Chickened Out', redeemed: false },
 ];
 
 export default function SquadGameArena({
@@ -41,7 +41,7 @@ export default function SquadGameArena({
     p1: 'sher',
     p2: 'kanjoos',
     p3: 'drama',
-    p4: 'fattu',
+    p4: 'fraidy-cat',
   });
 
   const [secondsLeft, setSecondsLeft] = useState(23 * 3600 + 54 * 60 + 18);
@@ -76,7 +76,7 @@ export default function SquadGameArena({
   );
 
   const lockedCount = players.filter((p) => p.status === 'locked').length;
-  const fattuCount = players.filter((p) => p.status === 'fattu').length;
+  const fraidyCatCount = players.filter((p) => p.status === 'fraidy-cat').length;
   const pendingCount = players.filter((p) => p.status === 'pending').length;
 
   const formatTimer = (secs) => {
@@ -108,9 +108,9 @@ export default function SquadGameArena({
       .filter((p) => p.status === 'pending')
       .map((p) => p.name)
       .join(', ');
-    const text = `FATTU CHALLENGE — ${mission.title}\nSquad: ${squadName}\nSirf ₹${mission.lockPrice} (10%) deke slot lock karna hai.\nAt Risk of FATTU: ${
+    const text = `FRAIDY-CAT CHALLENGE — ${mission.title}\nSquad: ${squadName}\nAccept the challenge and lock your squad slot.\nAt Risk of FRAIDY-CAT: ${
       pendingNames || 'Everyone not locked yet!'
-    }\n24h mein ACCEPT CHALLENGE dabao warna CERTIFIED FATTU stamp lag jayega:\n${url}`;
+    }\nTap ACCEPT CHALLENGE within 24h or get stamped CERTIFIED FRAIDY-CAT:\n${url}`;
     onIncrementMetric('cardsShared');
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   };
@@ -125,7 +125,7 @@ export default function SquadGameArena({
         id: `p-${Date.now()}`,
         name: trimmed,
         status: 'pending',
-        role: 'At Risk of Fattu',
+        role: 'At Risk of Fraidy-Cat',
         redeemed: false,
       },
     ]);
@@ -144,7 +144,7 @@ export default function SquadGameArena({
         if (decision === 'locked') {
           return { ...p, status: 'locked', role: 'Locked In' };
         }
-        return { ...p, status: 'fattu', role: 'Chickened Out' };
+        return { ...p, status: 'fraidy-cat', role: 'Chickened Out' };
       })
     );
   };
@@ -189,24 +189,24 @@ export default function SquadGameArena({
   return (
     <section
       id="game-arena-section"
-      className="relative z-30 bg-white text-[#111111] py-20 sm:py-28 px-5 sm:px-10 border-t border-black/10"
+      className="relative z-30 bg-[#FAF9F6] text-[#141416] py-20 sm:py-28 px-5 sm:px-10 border-t border-black/10"
     >
       <div className="max-w-6xl mx-auto">
         {/* KILN Studio Editorial Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-black/10">
           <div>
-            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-black/45 block mb-3">
-              INTERACTIVE SQUAD ARENA · ZERO SIGN-UP
+            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#EA493A] block mb-3">
+              THE FRAIDY-CAT GAME · ZERO SIGN-UP
             </span>
             <h2 className="text-4xl sm:text-6xl font-normal tracking-[-0.035em] leading-[1.02]">
-              Play the <span className="text-black/40">Trip Game.</span>
+              Play <span className="text-black/40">Fraidy-Cat.</span>
             </h2>
           </div>
 
           {/* Minimal Studio Pill Switcher */}
-          <div className="inline-flex bg-[#F3F4F6] p-1 rounded-full self-start">
+          <div className="inline-flex bg-[#EAE7E1] p-1 rounded-full self-start">
             {[
-              { id: 'level1', label: '01 · Fattu Dare' },
+              { id: 'level1', label: '01 · Fraidy-Cat Dare' },
               { id: 'level2', label: '02 · Live Dares' },
               { id: 'level3', label: '03 · Roast & Redeem' },
             ].map((tab) => (
@@ -215,8 +215,8 @@ export default function SquadGameArena({
                 onClick={() => onChangeTab(tab.id)}
                 className={`px-4 sm:px-5 py-2.5 rounded-full text-[11px] font-semibold tracking-[0.06em] uppercase transition-all cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-[#111111] text-white shadow-sm'
-                    : 'text-black/55 hover:text-[#111111]'
+                    ? 'bg-[#141416] text-white shadow-sm'
+                    : 'text-black/60 hover:text-[#141416]'
                 }`}
               >
                 {tab.label}
@@ -235,8 +235,8 @@ export default function SquadGameArena({
                 onClick={() => onSelectMissionId(m.id)}
                 className={`shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-full border transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#111111] text-white border-[#111111]'
-                    : 'bg-white text-[#111111] border-black/15 hover:border-black/40'
+                    ? 'bg-[#141416] text-white border-[#141416]'
+                    : 'bg-white text-[#141416] border-black/12 hover:border-black/40'
                 }`}
               >
                 <span className="text-[10px] font-mono opacity-50">0{i + 1}</span>
@@ -245,10 +245,10 @@ export default function SquadGameArena({
                 </span>
                 <span
                   className={`text-[10px] font-semibold ${
-                    active ? 'text-[#FF3B30]' : 'text-black/45'
+                    active ? 'text-[#EA493A]' : 'text-black/45'
                   }`}
                 >
-                  ₹{m.lockPrice}
+                  {m.city}
                 </span>
               </button>
             );
@@ -256,12 +256,12 @@ export default function SquadGameArena({
         </div>
 
         {/* ===================================================== */}
-        {/* LEVEL 1: FATTU CHALLENGE & SQUAD LOBBY                */}
+        {/* LEVEL 1: FRAIDY-CAT CHALLENGE & SQUAD LOBBY           */}
         {/* ===================================================== */}
         {activeTab === 'level1' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-10">
             {/* Left Column: Editorial Mission Card */}
-            <div className="lg:col-span-5 flex flex-col justify-between bg-[#F7F8F9] rounded-2xl overflow-hidden border border-black/8">
+            <div className="lg:col-span-5 flex flex-col justify-between bg-white rounded-2xl overflow-hidden border border-black/8 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
               <div>
                 <div className="relative aspect-[4/3] w-full overflow-hidden">
                   <img
@@ -272,8 +272,8 @@ export default function SquadGameArena({
                   <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase">
                     {mission.city}
                   </div>
-                  <div className="absolute top-4 right-4 bg-[#111111]/85 text-white px-3 py-1 rounded-full text-[10px] font-mono flex items-center gap-1.5">
-                    <Clock className="w-3 h-3 text-[#FF3B30]" />
+                  <div className="absolute top-4 right-4 bg-[#141416]/85 text-white px-3 py-1 rounded-full text-[10px] font-mono flex items-center gap-1.5">
+                    <Clock className="w-3 h-3 text-[#EA493A]" />
                     {formatTimer(secondsLeft)}
                   </div>
                 </div>
@@ -282,22 +282,19 @@ export default function SquadGameArena({
                   <h3 className="text-2xl font-normal tracking-[-0.02em]">{mission.title}</h3>
                   <p className="text-xs text-black/55 mt-1">{mission.thrillStat}</p>
 
-                  {/* 10% Split & POV */}
+                  {/* Mission Level & POV */}
                   <div className="mt-6 pt-5 border-t border-black/10 flex items-center justify-between gap-4">
                     <div>
                       <div className="text-[10px] uppercase tracking-[0.16em] text-black/45 font-semibold">
-                        10% SLOT LOCK
+                        THRILL LEVEL
                       </div>
-                      <div className="text-3xl font-normal tracking-tight mt-0.5">
-                        ₹{mission.lockPrice}
-                        <span className="text-xs text-black/40 ml-2 line-through">
-                          ₹{mission.totalPrice}
-                        </span>
+                      <div className="text-2xl font-normal tracking-tight mt-0.5">
+                        {mission.difficulty}
                       </div>
                     </div>
                     <button
                       onClick={() => setShowPovModal(true)}
-                      className="inline-flex items-center gap-1.5 bg-white border border-black/15 px-4 py-2 rounded-full text-[11px] font-semibold tracking-wider uppercase hover:bg-[#111111] hover:text-white transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-[#FAF9F6] border border-black/15 px-4 py-2 rounded-full text-[11px] font-semibold tracking-wider uppercase hover:bg-[#141416] hover:text-white transition-colors cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       POV & Safety
@@ -316,8 +313,8 @@ export default function SquadGameArena({
                           onClick={() => setScreamBet(p.name)}
                           className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                             screamBet === p.name
-                              ? 'bg-[#111111] text-white'
-                              : 'bg-white border border-black/10 text-black/70 hover:border-black/30'
+                              ? 'bg-[#141416] text-white'
+                              : 'bg-[#FAF9F6] border border-black/10 text-black/70 hover:border-black/30'
                           }`}
                         >
                           {p.name}
@@ -332,9 +329,9 @@ export default function SquadGameArena({
               <div className="p-6 sm:p-7 pt-0">
                 <button
                   onClick={handleBookBucketlistt}
-                  className="w-full py-4 rounded-full bg-[#111111] text-white font-semibold text-[11px] tracking-[0.12em] uppercase flex items-center justify-center gap-2 hover:bg-[#FF3B30] transition-colors cursor-pointer"
+                  className="w-full py-4 rounded-full bg-[#EA493A] text-white font-semibold text-[11px] tracking-[0.12em] uppercase flex items-center justify-center gap-2 hover:bg-[#141416] transition-colors cursor-pointer"
                 >
-                  Book {lockedCount} Slots (10%) on Bucketlistt
+                  Book {lockedCount} Squad Slots on Bucketlistt
                   <ArrowUpRight className="w-4 h-4" />
                 </button>
                 <p className="text-[10px] text-center text-black/45 mt-2.5 tracking-wide">
@@ -354,13 +351,13 @@ export default function SquadGameArena({
                     <input
                       value={squadName}
                       onChange={(e) => setSquadName(e.target.value)}
-                      className="text-2xl sm:text-3xl font-normal tracking-[-0.02em] bg-transparent border-b border-transparent hover:border-black/20 focus:border-[#111111] outline-none mt-1 w-64"
+                      className="text-2xl sm:text-3xl font-normal tracking-[-0.02em] bg-transparent border-b border-transparent hover:border-black/20 focus:border-[#141416] outline-none mt-1 w-64"
                     />
                   </div>
                   <div className="flex items-center gap-3 text-[11px] font-semibold tracking-wider uppercase">
                     <span className="text-black/70">{lockedCount} Locked</span>
                     <span className="text-black/20">/</span>
-                    <span className="text-[#FF3B30]">{fattuCount} Fattu</span>
+                    <span className="text-[#EA493A]">{fraidyCatCount} Fraidy-Cat</span>
                   </div>
                 </div>
 
@@ -368,14 +365,14 @@ export default function SquadGameArena({
                 <form onSubmit={handleAddFriend} className="mt-5 flex gap-2">
                   <input
                     type="text"
-                    placeholder="Tag friend (e.g. Siddharth) — starts at Fattu risk..."
+                    placeholder="Tag a friend (e.g. Siddharth) — starts at Fraidy-Cat risk..."
                     value={newFriendName}
                     onChange={(e) => setNewFriendName(e.target.value)}
-                    className="flex-1 bg-[#F3F4F6] rounded-full px-5 py-3 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-[#111111]"
+                    className="flex-1 bg-white border border-black/10 rounded-full px-5 py-3 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-[#141416]"
                   />
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 bg-[#111111] text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-3 rounded-full hover:bg-[#FF3B30] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-[#141416] text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-3 rounded-full hover:bg-[#EA493A] transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Challenge
@@ -392,11 +389,11 @@ export default function SquadGameArena({
                       <div className="flex items-center gap-3.5">
                         <div
                           className={`w-9 h-9 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 ${
-                            player.status === 'fattu'
-                              ? 'bg-[#FF3B30] text-white'
+                            player.status === 'fraidy-cat'
+                              ? 'bg-[#EA493A] text-white'
                               : player.status === 'locked'
-                              ? 'bg-[#111111] text-white'
-                              : 'bg-[#F3F4F6] text-[#111111]'
+                              ? 'bg-[#141416] text-white'
+                              : 'bg-[#EAE7E1] text-[#141416]'
                           }`}
                         >
                           {player.name.charAt(0).toUpperCase()}
@@ -404,25 +401,25 @@ export default function SquadGameArena({
                         <div>
                           <div className="font-medium text-sm sm:text-base flex items-center gap-2.5">
                             {player.name}
-                            {player.status === 'fattu' && (
-                              <span className="animate-stamp inline-block bg-[#FF3B30] text-white text-[9px] font-bold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
-                                CERTIFIED FATTU 🐔
+                            {player.status === 'fraidy-cat' && (
+                              <span className="animate-stamp inline-block bg-[#EA493A] text-white text-[9px] font-bold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
+                                CERTIFIED FRAIDY-CAT 🐔
                               </span>
                             )}
                             {player.status === 'locked' && (
-                              <span className="inline-block bg-[#111111] text-white text-[9px] font-semibold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
+                              <span className="inline-block bg-[#141416] text-white text-[9px] font-semibold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
                                 LOCKED IN ✓
                               </span>
                             )}
                             {player.status === 'pending' && (
-                              <span className="inline-block bg-[#F3F4F6] text-black/60 text-[9px] font-semibold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
-                                AT RISK OF FATTU
+                              <span className="inline-block bg-[#EAE7E1] text-black/65 text-[9px] font-semibold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
+                                AT RISK OF FRAIDY-CAT
                               </span>
                             )}
                           </div>
                           <div className="text-[11px] text-black/45 mt-0.5">
                             {player.status === 'pending'
-                              ? 'Accept before timer ends or get stamped Fattu'
+                              ? 'Accept before timer ends or get stamped Fraidy-Cat'
                               : player.role}
                           </div>
                         </div>
@@ -432,15 +429,15 @@ export default function SquadGameArena({
                         {player.status !== 'locked' && (
                           <button
                             onClick={() => handlePlayerDecision(player.id, 'locked')}
-                            className="px-4 py-2 rounded-full bg-[#111111] text-white text-[10px] font-semibold tracking-wider uppercase hover:bg-black/80 transition-colors cursor-pointer"
+                            className="px-4 py-2 rounded-full bg-[#141416] text-white text-[10px] font-semibold tracking-wider uppercase hover:bg-black/80 transition-colors cursor-pointer"
                           >
                             Accept 🔥
                           </button>
                         )}
-                        {player.status !== 'fattu' && (
+                        {player.status !== 'fraidy-cat' && (
                           <button
-                            onClick={() => handlePlayerDecision(player.id, 'fattu')}
-                            className="px-4 py-2 rounded-full bg-white border border-black/15 text-[10px] font-semibold tracking-wider uppercase text-black/70 hover:border-[#FF3B30] hover:text-[#FF3B30] transition-colors cursor-pointer"
+                            onClick={() => handlePlayerDecision(player.id, 'fraidy-cat')}
+                            className="px-4 py-2 rounded-full bg-white border border-black/15 text-[10px] font-semibold tracking-wider uppercase text-black/70 hover:border-[#EA493A] hover:text-[#EA493A] transition-colors cursor-pointer"
                           >
                             Chicken Out
                           </button>
@@ -455,14 +452,14 @@ export default function SquadGameArena({
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={handleWhatsAppChallenge}
-                  className="flex-1 py-3.5 px-6 rounded-full bg-[#111111] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-[#FF3B30] transition-colors cursor-pointer"
+                  className="flex-1 py-3.5 px-6 rounded-full bg-[#141416] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-[#EA493A] transition-colors cursor-pointer"
                 >
                   <Share2 className="w-3.5 h-3.5" />
-                  Send Fattu Dare on WhatsApp
+                  Send Fraidy-Cat Dare on WhatsApp
                 </button>
                 <button
                   onClick={handleCopyShareLink}
-                  className="py-3.5 px-6 rounded-full bg-[#F3F4F6] text-[#111111] font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-black/10 transition-colors cursor-pointer"
+                  className="py-3.5 px-6 rounded-full bg-[#EAE7E1] text-[#141416] font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-black/10 transition-colors cursor-pointer"
                 >
                   {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedLink ? 'Link Copied' : 'Copy Squad Link'}
@@ -496,7 +493,7 @@ export default function SquadGameArena({
 
             <div className="w-full h-[2px] bg-black/10 mt-1">
               <div
-                className="h-full bg-[#111111] transition-all duration-500"
+                className="h-full bg-[#EA493A] transition-all duration-500"
                 style={{ width: `${hypePercent}%` }}
               />
             </div>
@@ -510,8 +507,8 @@ export default function SquadGameArena({
                     onClick={() => handleToggleDare(idx)}
                     className={`p-6 rounded-2xl border text-left transition-all cursor-pointer flex items-start justify-between gap-4 ${
                       done
-                        ? 'bg-[#111111] text-white border-[#111111]'
-                        : 'bg-[#F7F8F9] text-[#111111] border-black/8 hover:border-black/30'
+                        ? 'bg-[#141416] text-white border-[#141416]'
+                        : 'bg-white text-[#141416] border-black/8 hover:border-black/30'
                     }`}
                   >
                     <div>
@@ -528,7 +525,7 @@ export default function SquadGameArena({
                     </div>
                     <div
                       className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
-                        done ? 'bg-white text-[#111111]' : 'border border-black/20'
+                        done ? 'bg-white text-[#141416]' : 'border border-black/20'
                       }`}
                     >
                       {done && <Check className="w-3.5 h-3.5" />}
@@ -541,7 +538,7 @@ export default function SquadGameArena({
             <div className="mt-8 flex justify-end">
               <button
                 onClick={() => onChangeTab('level3')}
-                className="inline-flex items-center gap-2 bg-[#111111] text-white text-[11px] font-semibold tracking-[0.1em] uppercase px-6 py-3.5 rounded-full hover:bg-[#FF3B30] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 bg-[#141416] text-white text-[11px] font-semibold tracking-[0.1em] uppercase px-6 py-3.5 rounded-full hover:bg-[#EA493A] transition-colors cursor-pointer"
               >
                 Open Roast Tribunal →
               </button>
@@ -564,17 +561,17 @@ export default function SquadGameArena({
                   Vote Your Squad’s Verdict
                 </h3>
                 <p className="text-xs text-black/55 mt-1.5">
-                  Jisko <strong>Fattu</strong> ya <strong>Kanjoos</strong> mila, woh iss badge ko sirf
-                  agle Bucketlistt trip pe hi hata sakta hai.
+                  Anyone stamped <strong>Fraidy-Cat</strong> or <strong>Cheapskate</strong> can only
+                  remove that badge on their next Bucketlistt trip.
                 </p>
               </div>
 
               <div className="divide-y divide-black/10 border-b border-black/10">
                 {players.map((player) => {
-                  const currentBadgeId = roastVotes[player.id] || 'fattu';
+                  const currentBadgeId = roastVotes[player.id] || 'fraidy-cat';
                   const currentBadge =
                     ROAST_BADGES.find((b) => b.id === currentBadgeId) || ROAST_BADGES[0];
-                  const isFattuOrRoast = currentBadgeId !== 'sher';
+                  const isRoast = currentBadgeId !== 'sher';
 
                   return (
                     <div key={player.id} className="py-5">
@@ -582,18 +579,18 @@ export default function SquadGameArena({
                         <div className="text-base font-medium flex items-center gap-2.5">
                           {player.name}
                           {player.redeemed && (
-                            <span className="bg-[#111111] text-white text-[9px] font-semibold tracking-wider px-2.5 py-0.5 rounded-full uppercase">
+                            <span className="bg-[#141416] text-white text-[9px] font-semibold tracking-wider px-2.5 py-0.5 rounded-full uppercase">
                               REDEEMED ✓
                             </span>
                           )}
                         </div>
                         <span
                           className={`text-[10px] font-bold tracking-[0.1em] px-3 py-1 rounded-full uppercase ${
-                            currentBadgeId === 'fattu'
-                              ? 'bg-[#FF3B30] text-white'
+                            currentBadgeId === 'fraidy-cat'
+                              ? 'bg-[#EA493A] text-white'
                               : currentBadgeId === 'sher'
-                              ? 'bg-[#111111] text-white'
-                              : 'bg-[#F3F4F6] text-[#111111]'
+                              ? 'bg-[#141416] text-white'
+                              : 'bg-[#EAE7E1] text-[#141416]'
                           }`}
                         >
                           {currentBadge.emoji} {currentBadge.label}
@@ -607,7 +604,7 @@ export default function SquadGameArena({
                             onClick={() => handleVoteBadge(player.id, b.id)}
                             className={`px-3 py-2 rounded-full text-[11px] font-semibold tracking-wide transition-all cursor-pointer border ${
                               currentBadgeId === b.id
-                                ? 'bg-[#111111] text-white border-[#111111]'
+                                ? 'bg-[#141416] text-white border-[#141416]'
                                 : 'bg-white text-black/65 border-black/12 hover:border-black/40'
                             }`}
                           >
@@ -616,12 +613,12 @@ export default function SquadGameArena({
                         ))}
                       </div>
 
-                      {isFattuOrRoast && (
+                      {isRoast && (
                         <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
                           <span className="text-black/45">{currentBadge.redeemRule}</span>
                           <button
                             onClick={() => handleSimulateRedeem(player.id)}
-                            className="inline-flex items-center gap-1 font-semibold text-[#111111] hover:text-[#FF3B30] transition-colors cursor-pointer shrink-0"
+                            className="inline-flex items-center gap-1 font-semibold text-[#141416] hover:text-[#EA493A] transition-colors cursor-pointer shrink-0"
                           >
                             <RefreshCw className="w-3 h-3" />
                             Simulate Next Trip Redeem
@@ -634,39 +631,39 @@ export default function SquadGameArena({
               </div>
             </div>
 
-            {/* Right Column: Studio Grey KILN Card for IG Story Debrief */}
-            <div className="lg:col-span-5 bg-[#D0D3D6] rounded-2xl p-6 sm:p-8 flex flex-col justify-between border border-black/8">
+            {/* Right Column: Studio Stone Card for IG Story Debrief */}
+            <div className="lg:col-span-5 bg-[#EAE7E1] rounded-2xl p-6 sm:p-8 flex flex-col justify-between border border-black/8">
               <div>
                 <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-black/55">
                   9:16 INSTAGRAM STORY CARD
                 </span>
-                <h3 className="text-3xl font-normal tracking-[-0.02em] mt-2 text-[#111111]">
+                <h3 className="text-3xl font-normal tracking-[-0.02em] mt-2 text-[#141416]">
                   Expose Your Squad on IG Stories.
                 </h3>
                 <p className="text-xs text-black/65 mt-2 leading-relaxed">
-                  1 click mein 9:16 Story Poster download karo. Jisko{' '}
-                  <strong className="text-[#FF3B30]">FATTU</strong> mila woh khud agla trip book
-                  karega badge hatane ke liye.
+                  Download a 9:16 Story Poster in 1 click. Whoever gets{' '}
+                  <strong className="text-[#EA493A]">FRAIDY-CAT</strong> will book the next trip
+                  just to clear their name.
                 </p>
 
                 {/* Crisp White Studio Preview Card */}
-                <div className="mt-6 bg-white rounded-xl p-5 shadow-[0_12px_32px_rgba(0,0,0,0.08)] space-y-3">
+                <div className="mt-6 bg-white rounded-xl p-5 shadow-[0_12px_32px_rgba(0,0,0,0.06)] space-y-3">
                   <div className="flex items-center justify-between text-[10px] tracking-[0.16em] uppercase text-black/45 border-b border-black/10 pb-2.5">
                     <span>{mission.shortLabel}</span>
                     <span>{squadName}</span>
                   </div>
                   {players.slice(0, 4).map((p) => {
-                    const bId = roastVotes[p.id] || 'fattu';
+                    const bId = roastVotes[p.id] || 'fraidy-cat';
                     const b = ROAST_BADGES.find((x) => x.id === bId) || ROAST_BADGES[0];
                     return (
                       <div
                         key={p.id}
                         className="flex items-center justify-between text-xs py-1"
                       >
-                        <span className="font-medium text-[#111111]">{p.name}</span>
+                        <span className="font-medium text-[#141416]">{p.name}</span>
                         <span
                           className={`font-semibold text-[10px] tracking-wider uppercase ${
-                            b.id === 'fattu' ? 'text-[#FF3B30]' : 'text-black/70'
+                            b.id === 'fraidy-cat' ? 'text-[#EA493A]' : 'text-black/70'
                           }`}
                         >
                           {b.emoji} {b.label}
@@ -680,7 +677,7 @@ export default function SquadGameArena({
               <div className="mt-6 space-y-2.5">
                 <button
                   onClick={handleDownloadPoster}
-                  className="w-full py-3.5 rounded-full bg-[#111111] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-black/85 transition-colors cursor-pointer"
+                  className="w-full py-3.5 rounded-full bg-[#141416] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-black/85 transition-colors cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Download 9:16 IG Story Card
@@ -688,7 +685,7 @@ export default function SquadGameArena({
 
                 <button
                   onClick={handleBookBucketlistt}
-                  className="w-full py-3.5 rounded-full bg-white text-[#111111] font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-[#FF3B30] hover:text-white transition-colors cursor-pointer shadow-sm"
+                  className="w-full py-3.5 rounded-full bg-[#EA493A] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-[#141416] transition-colors cursor-pointer shadow-sm"
                 >
                   Book Next Trip to Remove Badge
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -707,26 +704,26 @@ export default function SquadGameArena({
               <img src={mission.image} alt={mission.title} className="w-full h-full object-cover" />
               <button
                 onClick={() => setShowPovModal(false)}
-                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-[#111111] flex items-center justify-center shadow-md cursor-pointer"
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-[#141416] flex items-center justify-center shadow-md cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
-              <div className="absolute bottom-3 left-3 bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full">
+              <div className="absolute bottom-3 left-3 bg-[#141416] text-white text-[10px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full">
                 POV PREVIEW
               </div>
             </div>
             <div className="p-6">
               <h4 className="text-xl font-normal tracking-tight">{mission.title}</h4>
               <p className="text-sm text-black/70 mt-2">{mission.povHook}</p>
-              <div className="mt-4 bg-[#F3F4F6] rounded-xl p-3.5 flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
+              <div className="mt-4 bg-[#FAF9F6] rounded-xl p-3.5 flex items-start gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-[#141416] shrink-0 mt-0.5" />
                 <div className="text-xs text-black/80">
                   <strong>100% Certified Safety:</strong> {mission.safetyNote}
                 </div>
               </div>
               <button
                 onClick={() => setShowPovModal(false)}
-                className="mt-5 w-full py-3 rounded-full bg-[#111111] text-white text-[11px] font-semibold uppercase tracking-widest cursor-pointer"
+                className="mt-5 w-full py-3 rounded-full bg-[#141416] text-white text-[11px] font-semibold uppercase tracking-widest cursor-pointer"
               >
                 Back to Squad
               </button>

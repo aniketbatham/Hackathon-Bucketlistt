@@ -59,10 +59,10 @@ export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
 
           <button
             onClick={() => onOpenGame('level1')}
-            className="hidden sm:inline-flex items-center gap-1.5 bg-[#111111] text-white text-[11px] font-semibold tracking-[0.08em] uppercase px-4 py-2.5 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.14)] hover:bg-[#FF3B30] transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 bg-[#141416] text-white text-[11px] font-semibold tracking-[0.08em] uppercase px-4 py-2.5 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.14)] hover:bg-[#EA493A] transition-colors cursor-pointer"
           >
             <Flame className="w-3.5 h-3.5" />
-            Throw Fattu Challenge
+            Play Fraidy-Cat
           </button>
 
           <button

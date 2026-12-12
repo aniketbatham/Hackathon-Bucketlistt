@@ -98,7 +98,7 @@ export default function MissionsShowcase({ onSelectMission }) {
                       {mission.shortLabel}
                     </span>
                     <span className="text-[9px] sm:text-[10px] font-semibold text-[#FF3B30] shrink-0">
-                      ₹{mission.lockPrice}
+                      {mission.city}
                     </span>
                   </div>
 
@@ -115,7 +115,7 @@ export default function MissionsShowcase({ onSelectMission }) {
         {/* Bottom Helper Caption */}
         <div className="absolute bottom-6 left-0 right-0 z-30 text-center pointer-events-none">
           <span className="text-[10px] uppercase tracking-[0.2em] text-black/45 font-medium">
-            Tap any mission card to throw a Fattu Challenge
+            Tap any mission card to start a Fraidy-Cat Challenge
           </span>
         </div>
       </div>

@@ -21,7 +21,7 @@ export function downloadStoryPoster({ squadName, mission, players, votes }) {
   // Header brand tag
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.font = '600 28px Inter, system-ui, sans-serif';
-  ctx.fillText('SQUADBET × BUCKETLISTT · MISSION DEBRIEF', 80, 120);
+  ctx.fillText('BUCKETLISTT · FRAIDY-CAT MISSION DEBRIEF', 80, 120);
 
   // Giant Mission Title
   ctx.fillStyle = '#FFFFFF';
@@ -70,7 +70,7 @@ export function downloadStoryPoster({ squadName, mission, players, votes }) {
   list.forEach((player) => {
     const badgeId =
       votes[player.id] ||
-      (player.status === 'fattu' ? 'fattu' : player.status === 'locked' ? 'sher' : 'fattu');
+      (player.status === 'fraidy-cat' ? 'fraidy-cat' : player.status === 'locked' ? 'sher' : 'fraidy-cat');
     const badge = ROAST_BADGES.find((b) => b.id === badgeId) || ROAST_BADGES[0];
 
     // Card background

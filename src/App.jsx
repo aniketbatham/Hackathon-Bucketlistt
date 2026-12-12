@@ -89,7 +89,7 @@ export default function App() {
           onIncrementMetric={incrementMetric}
         />
 
-        {/* 6. Solo / Strangers Mystery Trip (Max 20 + Secret Fattu Spotter) */}
+        {/* 6. Solo / Strangers Mystery Trip (Max 20 + Secret Fraidy-Cat Spotter) */}
         <StrangersTripSection onIncrementMetric={incrementMetric} />
       </main>
 
