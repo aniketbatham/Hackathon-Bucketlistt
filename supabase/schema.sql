@@ -41,7 +41,7 @@ create table if not exists public.stranger_trip_members (
   time_slot text not null,
   name text not null check (char_length(trim(name)) between 1 and 80),
   vibe text not null default 'Matched Solo',
-  secret_badge text not null default 'sher' check (secret_badge in ('sher', 'fattu', 'kanjoos', 'drama')),
+  secret_badge text not null default 'sher' check (secret_badge in ('sher', 'fraidy-cat', 'fattu', 'kanjoos', 'drama')),
   cleared_tag boolean not null default false,
   created_at timestamptz not null default now()
 );
@@ -68,7 +68,7 @@ create table if not exists public.stranger_post_votes (
   mission_id text not null,
   time_slot text not null,
   target_member_id text not null,
-  badge_id text not null check (badge_id in ('sher', 'fattu', 'kanjoos', 'drama')),
+  badge_id text not null check (badge_id in ('sher', 'fraidy-cat', 'fattu', 'kanjoos', 'drama')),
   created_at timestamptz not null default now()
 );
 

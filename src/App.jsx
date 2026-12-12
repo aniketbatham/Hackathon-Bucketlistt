@@ -62,10 +62,14 @@ export default function App() {
 
   const scrollToGame = useCallback((tab = 'level1') => {
     setActiveTab(tab);
-    const el = document.getElementById('game-arena-section');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const el = document.getElementById('game-arena-section');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
   }, []);
 
   const handleSelectMissionFromShowcase = useCallback(
