@@ -10,6 +10,7 @@ const MARQUEE_ITEMS = [
 export default function HeroSection({ onStartChallenge }) {
   const [scrollY, setScrollY] = useState(0);
   const [activeCharKey, setActiveCharKey] = useState(null);
+  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     let rafId = null;
@@ -27,6 +28,13 @@ export default function HeroSection({ onStartChallenge }) {
     };
   }, []);
 
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 to +0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setMouseOffset({ x: nx, y: ny });
+  };
+
   // Subtle parallax offsets mirroring the KILN hero cards
   const slowDrift = scrollY * 0.14;
   const medDrift = scrollY * 0.28;
@@ -35,12 +43,45 @@ export default function HeroSection({ onStartChallenge }) {
   return (
     <section
       id="hero-section"
-      className="relative w-full min-h-[105vh] bg-[#D0D3D6] overflow-hidden flex flex-col justify-center select-none"
-      style={{
-        background:
-          'radial-gradient(circle at 68% 36%, #E5E7EA 0%, #D0D3D6 55%, #C4C8CC 100%)',
-      }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setMouseOffset({ x: 0, y: 0 })}
+      className="relative w-full min-h-[105vh] bg-[#1E2A38] overflow-hidden flex flex-col justify-center select-none"
     >
+      {/* Interactive 3D Perspective Camera Wrapper + Continuous Drone Glide */}
+      <div
+        className="absolute inset-0 pointer-events-none transition-transform duration-300 ease-out"
+        style={{
+          transform: `perspective(1200px) rotateX(${(-mouseOffset.y * 5).toFixed(
+            2
+          )}deg) rotateY(${(mouseOffset.x * 6).toFixed(2)}deg) translate3d(${(
+            -mouseOffset.x * 26
+          ).toFixed(1)}px, ${(-mouseOffset.y * 18).toFixed(1)}px, 0) scale(1.06)`,
+        }}
+      >
+        <img
+          src="/images/hero-bg.jpg"
+          alt="Paragliding over misty Himalayan ridges"
+          className="w-full h-full object-cover object-center animate-hero-glide select-none"
+        />
+      </div>
+
+      {/* Drifting Valley Mist Layer for Living Video Depth */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-[55%] pointer-events-none animate-mist-glide"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 50% at 50% 80%, rgba(255,255,255,0.22) 0%, rgba(210,225,235,0.12) 45%, transparent 75%)',
+        }}
+      />
+
+      {/* Subtle atmospheric scrim so white marquee, coral logo, and cards stay razor-sharp */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(16,24,34,0.22) 0%, rgba(16,24,34,0.08) 45%, rgba(16,24,34,0.34) 100%)',
+        }}
+      />
       {/* Floating Parallax Card 1 (Top-Left, behind/around text — exact frame_001 placement) */}
       <div
         className="absolute left-[4%] sm:left-[6%] top-[24%] sm:top-[22%] w-[125px] sm:w-[190px] md:w-[220px] aspect-[3/4] rounded-md overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.14)] z-10 animate-float-slow"
