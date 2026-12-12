@@ -504,13 +504,38 @@ export default function SquadGameArena({
                   <span>THE EDGE →</span>
                 </div>
 
-                {/* Mini Characters Standing on the Ledge */}
-                <div className="relative z-10 flex flex-wrap items-end justify-center gap-4 sm:gap-7 min-h-[148px] pb-3">
-                  {players.map((p) => {
+                {/* Collectible Trek-Style Player Cards Standing on the Ledge */}
+                <div className="relative z-10 flex flex-wrap items-end justify-center gap-3.5 sm:gap-5 min-h-[210px] pb-4">
+                  {players.map((p, idx) => {
                     const isSelected = selectedLedgePlayer?.id === p.id;
                     const isLocked = p.status === 'locked';
                     const isDomino = p.status === 'domino';
                     const isBailed = p.status === 'fraidy-cat';
+
+                    // Dynamic RPG-style stats per status
+                    const seed = (idx + 1) * 7;
+                    const nerve = isLocked ? 85 + (seed % 14) : isDomino ? 64 + (seed % 12) : isBailed ? 10 : 48 + (seed % 15);
+                    const bravery = isLocked ? 88 + (seed % 11) : isDomino ? 68 + (seed % 10) : isBailed ? 8 : 42 + (seed % 18);
+                    const hype = isLocked ? 90 + (seed % 9) : isDomino ? 72 + (seed % 11) : isBailed ? 14 : 55 + (seed % 14);
+                    const honor = isLocked ? 95 : isDomino ? 70 : isBailed ? 5 : 50;
+
+                    const cardTheme = isLocked
+                      ? 'border-[#10B981] bg-gradient-to-b from-[#065F46] via-[#064E3B] to-[#022C22]'
+                      : isDomino
+                      ? 'border-[#FBBF24] bg-gradient-to-b from-[#92400E] via-[#78350F] to-[#451A03]'
+                      : isBailed
+                      ? 'border-[#EC4899] bg-gradient-to-b from-[#831843] via-[#701A75] to-[#3B0764] opacity-75 translate-y-4 rotate-2'
+                      : 'border-[#3B82F6] bg-gradient-to-b from-[#1D4ED8] via-[#1E3A8A] to-[#0F172A]';
+
+                    const badgeStyle = isLocked
+                      ? 'bg-[#10B981] text-[#052E16]'
+                      : isDomino
+                      ? 'bg-[#FBBF24] text-[#451A03]'
+                      : isBailed
+                      ? 'bg-[#EC4899] text-white'
+                      : 'bg-white/20 text-white';
+
+                    const emblem = isLocked ? '🔥' : isDomino ? '🃏' : isBailed ? '🐔' : '⚡';
 
                     return (
                       <button
@@ -520,57 +545,66 @@ export default function SquadGameArena({
                           setSelectedLedgeId(p.id);
                           setIsCardFlipped(false);
                         }}
-                        className={`group relative flex flex-col items-center cursor-pointer transition-all duration-300 ${
-                          isBailed
-                            ? 'translate-y-7 opacity-60'
-                            : isDomino
-                            ? '-translate-y-1'
+                        className={`group relative w-[144px] sm:w-[158px] rounded-2xl border-[3px] p-2.5 text-left text-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] cursor-pointer transition-all duration-300 ${cardTheme} ${
+                          isSelected
+                            ? 'ring-2 ring-white ring-offset-2 ring-offset-[#141416] -translate-y-2.5 scale-[1.04]'
                             : 'hover:-translate-y-1.5'
                         }`}
                       >
-                        {/* Status Pill Above Head */}
-                        <span
-                          className={`mb-3 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase whitespace-nowrap ${
-                            isLocked
-                              ? 'bg-[#10B981] text-[#111111]'
+                        {/* Top Card Header: Name + Status Pill */}
+                        <div className="flex items-center justify-between gap-1 mb-2">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider truncate">
+                            {p.name.split(' ')[0]}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded-full text-[8px] font-extrabold uppercase tracking-wider shrink-0 ${badgeStyle}`}
+                          >
+                            {isLocked
+                              ? 'LOCKED'
                               : isDomino
-                              ? 'bg-[#FBBF24] text-[#111111]'
+                              ? 'PACT'
                               : isBailed
-                              ? 'bg-[#EA493A] text-white'
-                              : 'bg-white/15 text-white border border-white/25'
-                          }`}
-                        >
-                          {isLocked
-                            ? 'LOCKED 🔥'
-                            : isDomino
-                            ? 'PACT CARD 🃏'
-                            : isBailed
-                            ? 'BAILED 🐔'
-                            : 'ON EDGE 😰'}
-                        </span>
-
-                        {/* Mini Character Figure */}
-                        <div
-                          className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-base sm:text-lg font-bold border-2 transition-all ${
-                            isSelected
-                              ? 'ring-2 ring-white ring-offset-2 ring-offset-[#141416] scale-110'
-                              : ''
-                          } ${
-                            isLocked
-                              ? 'bg-[#10B981]/20 border-[#10B981] text-white'
-                              : isDomino
-                              ? 'bg-[#FBBF24]/20 border-[#FBBF24] text-[#FBBF24] animate-bounce'
-                              : isBailed
-                              ? 'bg-[#EA493A]/20 border-[#EA493A] text-white/70 rotate-12'
-                              : 'bg-white/10 border-white/40 text-white'
-                          }`}
-                        >
-                          {isBailed ? '🪂' : p.name.charAt(0).toUpperCase()}
+                              ? 'BAILED'
+                              : 'EDGE'}
+                          </span>
                         </div>
 
-                        {/* Character Feet / Shadow */}
-                        <div className="mt-1.5 text-[11px] font-semibold text-white max-w-[92px] truncate">
-                          {p.name.split(' ')[0]}
+                        {/* Character Emblem Box */}
+                        <div className="relative h-16 rounded-xl overflow-hidden bg-black/30 border border-white/15 flex items-center justify-center mb-2">
+                          <img
+                            src={mission.image}
+                            alt={p.name}
+                            className="absolute inset-0 w-full h-full object-cover opacity-35"
+                          />
+                          <span className="relative z-10 text-2xl drop-shadow-md">
+                            {emblem}
+                          </span>
+                        </div>
+
+                        {/* 2x2 Trek-Card Stats Grid */}
+                        <div className="grid grid-cols-2 gap-1 text-[9px]">
+                          <div className="rounded-md bg-black/30 px-1.5 py-1 flex items-center justify-between">
+                            <span className="text-white/65">⚡ Nerve</span>
+                            <span className="font-extrabold">{nerve}</span>
+                          </div>
+                          <div className="rounded-md bg-black/30 px-1.5 py-1 flex items-center justify-between">
+                            <span className="text-white/65">🛡️ Brave</span>
+                            <span className="font-extrabold">{bravery}</span>
+                          </div>
+                          <div className="rounded-md bg-black/30 px-1.5 py-1 flex items-center justify-between">
+                            <span className="text-white/65">🔥 Hype</span>
+                            <span className="font-extrabold">{hype}</span>
+                          </div>
+                          <div className="rounded-md bg-black/30 px-1.5 py-1 flex items-center justify-between">
+                            <span className="text-white/65">👑 Honor</span>
+                            <span className="font-extrabold">{honor}</span>
+                          </div>
+                        </div>
+
+                        {/* Bottom Card Footer */}
+                        <div className="mt-1.5 flex items-center justify-between text-[7.5px] font-mono uppercase tracking-widest text-white/50">
+                          <span>SQUAD CARD</span>
+                          <span>1/1</span>
                         </div>
                       </button>
                     );
