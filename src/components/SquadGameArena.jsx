@@ -11,7 +11,10 @@ import {
   RefreshCw,
   Share2,
   ShieldCheck,
+  Sparkles,
+  UserPlus,
   X,
+  Zap,
 } from 'lucide-react';
 import { MISSIONS, ROAST_BADGES } from '../data/missions';
 import { downloadStoryPoster } from '../utils/posterGenerator';
@@ -50,6 +53,8 @@ export default function SquadGameArena({
   const [newFriendName, setNewFriendName] = useState('');
   const [showPovModal, setShowPovModal] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [selectedLedgeId, setSelectedLedgeId] = useState('p2');
+  const [dominoTriggered, setDominoTriggered] = useState(false);
   const [screamBet, setScreamBet] = useState('Aman');
   const [completedDares, setCompletedDares] = useState([]);
   const [roastVotes, setRoastVotes] = useState({
@@ -119,8 +124,19 @@ export default function SquadGameArena({
   );
 
   const lockedCount = players.filter((p) => p.status === 'locked').length;
+  const dominoCount = players.filter((p) => p.status === 'domino').length;
   const fraidyCatCount = players.filter((p) => p.status === 'fraidy-cat').length;
-  const pendingCount = players.filter((p) => p.status === 'pending').length;
+  const pendingCount = players.filter((p) => p.status === 'pending' || p.status === 'domino').length;
+
+  const selectedLedgePlayer =
+    players.find((p) => p.id === selectedLedgeId) || players[0];
+
+  const SOLO_RESCUE_NAMES = [
+    'Aarav (Solo · Delhi)',
+    'Meera (Solo · Chandigarh)',
+    'Riya (Solo · Pune)',
+    'Vikram (Solo · Gurgaon)',
+  ];
 
   const formatTimer = (secs) => {
     const h = String(Math.floor(secs / 3600)).padStart(2, '0');
@@ -148,12 +164,12 @@ export default function SquadGameArena({
   const handleWhatsAppChallenge = () => {
     const url = buildShareUrl();
     const pendingNames = players
-      .filter((p) => p.status === 'pending')
+      .filter((p) => p.status === 'pending' || p.status === 'domino')
       .map((p) => p.name)
       .join(', ');
-    const text = `FRAIDY-CAT CHALLENGE — ${mission.title}\nSquad: ${squadName}\nAccept the challenge and lock your squad slot.\nAt Risk of FRAIDY-CAT: ${
+    const text = `🔥 ${squadName} pushed you onto the ${mission.title} Ledge!\nHold your nerve (Lock 10% = ₹${mission.lockPrice} or pick "If 2+ Go, I'm In") before you bail!\nStill on the edge: ${
       pendingNames || 'Everyone not locked yet!'
-    }\nTap ACCEPT CHALLENGE within 24h or get stamped CERTIFIED FRAIDY-CAT:\n${url}`;
+    }\n${url}`;
     onIncrementMetric('cardsShared');
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   };
@@ -177,19 +193,64 @@ export default function SquadGameArena({
   };
 
   const handlePlayerDecision = (id, decision) => {
+    const next = players.map((p) => {
+      if (p.id !== id) return p;
+      if (decision === 'locked') {
+        return { ...p, status: 'locked', role: 'Locked In' };
+      }
+      if (decision === 'domino') {
+        return { ...p, status: 'domino', role: 'If 2+ Go, I’m In' };
+      }
+      return { ...p, status: 'fraidy-cat', role: 'Bailed Off Ledge' };
+    });
+
+    const nextLocked = next.filter((p) => p.status === 'locked').length;
+    const nextDomino = next.filter((p) => p.status === 'domino').length;
+    if (nextDomino > 0 && (nextLocked >= 2 || (nextLocked >= 1 && nextLocked + nextDomino >= 3))) {
+      confetti({ particleCount: 95, spread: 85, origin: { y: 0.6 } });
+      setDominoTriggered(true);
+      setTimeout(() => setDominoTriggered(false), 4500);
+      for (let i = 0; i < nextDomino; i++) {
+        onIncrementMetric('squadsLocked');
+      }
+      setPlayers(
+        next.map((p) =>
+          p.status === 'domino'
+            ? { ...p, status: 'locked', role: 'Domino Locked ⚡' }
+            : p
+        )
+      );
+      return;
+    }
+
     if (decision === 'locked') {
       confetti({ particleCount: 55, spread: 65, origin: { y: 0.7 } });
       onIncrementMetric('squadsLocked');
     }
-    setPlayers((prev) =>
-      prev.map((p) => {
-        if (p.id !== id) return p;
-        if (decision === 'locked') {
-          return { ...p, status: 'locked', role: 'Locked In' };
-        }
-        return { ...p, status: 'fraidy-cat', role: 'Chickened Out' };
-      })
-    );
+    setPlayers(next);
+  };
+
+  const handleSummonStranger = () => {
+    const randomName =
+      SOLO_RESCUE_NAMES[Math.floor(Math.random() * SOLO_RESCUE_NAMES.length)];
+    confetti({ particleCount: 45, spread: 60, origin: { y: 0.65 } });
+    onIncrementMetric('squadsLocked');
+    setPlayers((prev) => {
+      const bailedIdx = prev.findIndex((p) => p.status === 'fraidy-cat');
+      const stranger = {
+        id: `str-${Date.now().toString(36)}`,
+        name: randomName,
+        status: 'locked',
+        role: 'Solo Rescue · Locked',
+        redeemed: false,
+      };
+      if (bailedIdx !== -1) {
+        const copy = [...prev];
+        copy[bailedIdx] = stranger;
+        return copy;
+      }
+      return [...prev, stranger];
+    });
   };
 
   const handleToggleDare = (idx) => {
@@ -299,10 +360,190 @@ export default function SquadGameArena({
         </div>
 
         {/* ===================================================== */}
-        {/* LEVEL 1: FRAIDY-CAT CHALLENGE & SQUAD LOBBY           */}
+        {/* LEVEL 1: THE 10% LEDGE — MULTIPLAYER NERVE GAME       */}
         {/* ===================================================== */}
         {activeTab === 'level1' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-10">
+          <div className="pt-8 space-y-8">
+            {/* Visual Cliff / Jump Platform Ledge */}
+            <div className="rounded-3xl overflow-hidden border border-black/10 bg-[#141416] text-white shadow-[0_20px_60px_rgba(0,0,0,0.16)]">
+              {/* Top Bar */}
+              <div className="px-5 sm:px-7 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#EA493A] block">
+                    THE 10% LEDGE · MULTIPLAYER NERVE GAME
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-normal tracking-tight mt-0.5">
+                    {squadName} on the{' '}
+                    <span className="text-[#FBBF24]">{mission.shortLabel}</span> Edge
+                  </h3>
+                </div>
+                <div className="flex items-center gap-2 text-[11px] font-semibold">
+                  <span className="px-3 py-1 rounded-full bg-[#10B981]/20 text-[#34D399] border border-[#10B981]/30">
+                    {lockedCount} Locked
+                  </span>
+                  {dominoCount > 0 && (
+                    <span className="px-3 py-1 rounded-full bg-[#FBBF24]/20 text-[#FBBF24] border border-[#FBBF24]/30">
+                      {dominoCount} Domino Waiting ⚡
+                    </span>
+                  )}
+                  <span className="px-3 py-1 rounded-full bg-[#EA493A]/20 text-[#FF7A6E] border border-[#EA493A]/30">
+                    {fraidyCatCount} Bailed
+                  </span>
+                </div>
+              </div>
+
+              {/* Domino Cascade Celebration Banner */}
+              {dominoTriggered && (
+                <div className="bg-[#10B981] text-[#111111] px-5 py-2.5 text-xs font-bold tracking-wide flex items-center justify-center gap-2 animate-pulse">
+                  <Zap className="w-4 h-4 fill-current" />
+                  DOMINO EFFECT TRIGGERED! Conditional friends just flipped to LOCKED IN together!
+                </div>
+              )}
+
+              {/* Visual Gorge + Bridge Platform */}
+              <div className="relative px-4 sm:px-8 pt-8 pb-6 overflow-hidden">
+                <img
+                  src={mission.image}
+                  alt={mission.title}
+                  className="absolute inset-0 w-full h-full object-cover opacity-25 scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#141416]/75 via-[#141416]/55 to-[#141416]" />
+
+                {/* Height / Drop Callout */}
+                <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-white/60 mb-6">
+                  <span>← SAFE GROUND</span>
+                  <span className="text-[#FBBF24] font-bold">{mission.thrillStat}</span>
+                  <span>THE EDGE →</span>
+                </div>
+
+                {/* Mini Characters Standing on the Ledge */}
+                <div className="relative z-10 flex flex-wrap items-end justify-center gap-4 sm:gap-7 min-h-[148px] pb-3">
+                  {players.map((p) => {
+                    const isSelected = selectedLedgePlayer?.id === p.id;
+                    const isLocked = p.status === 'locked';
+                    const isDomino = p.status === 'domino';
+                    const isBailed = p.status === 'fraidy-cat';
+
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setSelectedLedgeId(p.id)}
+                        className={`group relative flex flex-col items-center cursor-pointer transition-all duration-300 ${
+                          isBailed
+                            ? 'translate-y-7 opacity-60'
+                            : isDomino
+                            ? '-translate-y-1'
+                            : 'hover:-translate-y-1.5'
+                        }`}
+                      >
+                        {/* Status Pill Above Head */}
+                        <span
+                          className={`mb-3 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase whitespace-nowrap ${
+                            isLocked
+                              ? 'bg-[#10B981] text-[#111111]'
+                              : isDomino
+                              ? 'bg-[#FBBF24] text-[#111111]'
+                              : isBailed
+                              ? 'bg-[#EA493A] text-white'
+                              : 'bg-white/15 text-white border border-white/25'
+                          }`}
+                        >
+                          {isLocked
+                            ? 'LOCKED 🔥'
+                            : isDomino
+                            ? 'IF 2+ GO ⚡'
+                            : isBailed
+                            ? 'BAILED 🐔'
+                            : 'ON EDGE 😰'}
+                        </span>
+
+                        {/* Mini Character Figure */}
+                        <div
+                          className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-base sm:text-lg font-bold border-2 transition-all ${
+                            isSelected
+                              ? 'ring-2 ring-white ring-offset-2 ring-offset-[#141416] scale-110'
+                              : ''
+                          } ${
+                            isLocked
+                              ? 'bg-[#10B981]/20 border-[#10B981] text-white'
+                              : isDomino
+                              ? 'bg-[#FBBF24]/20 border-[#FBBF24] text-[#FBBF24] animate-bounce'
+                              : isBailed
+                              ? 'bg-[#EA493A]/20 border-[#EA493A] text-white/70 rotate-12'
+                              : 'bg-white/10 border-white/40 text-white'
+                          }`}
+                        >
+                          {isBailed ? '🪂' : p.name.charAt(0).toUpperCase()}
+                        </div>
+
+                        {/* Character Feet / Shadow */}
+                        <div className="mt-1.5 text-[11px] font-semibold text-white max-w-[92px] truncate">
+                          {p.name.split(' ')[0]}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Visual Bridge / Platform Bar */}
+                <div className="relative z-10 h-3 w-full rounded-full bg-gradient-to-r from-white/25 via-white/60 to-[#EA493A] shadow-[0_6px_24px_rgba(234,73,58,0.4)]" />
+
+                {/* Interactive Hold-Your-Nerve Control Bar for Selected Character */}
+                {selectedLedgePlayer && (
+                  <div className="relative z-10 mt-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-white/60">
+                        SELECTED ON LEDGE
+                      </div>
+                      <div className="text-sm sm:text-base font-semibold text-white">
+                        {selectedLedgePlayer.name}{' '}
+                        <span className="text-xs font-normal text-white/65">
+                          — {selectedLedgePlayer.role}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handlePlayerDecision(selectedLedgePlayer.id, 'locked')}
+                        className="px-4 py-2 rounded-full bg-[#10B981] text-[#111111] text-[10px] font-bold tracking-wider uppercase hover:opacity-90 transition-opacity cursor-pointer"
+                      >
+                        🔥 Lock Now (10%)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handlePlayerDecision(selectedLedgePlayer.id, 'domino')}
+                        className="px-4 py-2 rounded-full bg-[#FBBF24] text-[#111111] text-[10px] font-bold tracking-wider uppercase hover:opacity-90 transition-opacity cursor-pointer"
+                      >
+                        ⚡ If 2+ Go, I&apos;m In
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handlePlayerDecision(selectedLedgePlayer.id, 'fraidy-cat')}
+                        className="px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white text-[10px] font-semibold tracking-wider uppercase hover:bg-[#EA493A] hover:border-[#EA493A] transition-colors cursor-pointer"
+                      >
+                        🐔 Bail
+                      </button>
+
+                      {fraidyCatCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleSummonStranger}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#141416] text-[10px] font-bold tracking-wider uppercase hover:bg-[#FBBF24] transition-colors cursor-pointer"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" />
+                          Summon Solo Stranger
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Left Column: Editorial Mission Card */}
             <div className="lg:col-span-5 flex flex-col justify-between bg-white rounded-2xl overflow-hidden border border-black/8 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
               <div>
@@ -454,6 +695,11 @@ export default function SquadGameArena({
                                 LOCKED IN ✓
                               </span>
                             )}
+                            {player.status === 'domino' && (
+                              <span className="inline-block bg-[#FBBF24] text-[#111111] text-[9px] font-bold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
+                                IF 2+ GO ⚡
+                              </span>
+                            )}
                             {player.status === 'pending' && (
                               <span className="inline-block bg-[#EAE7E1] text-black/65 text-[9px] font-semibold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
                                 AT RISK OF FRAIDY-CAT
@@ -468,13 +714,21 @@ export default function SquadGameArena({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 self-end sm:self-center">
+                      <div className="flex flex-wrap items-center gap-2 self-end sm:self-center">
                         {player.status !== 'locked' && (
                           <button
                             onClick={() => handlePlayerDecision(player.id, 'locked')}
                             className="px-4 py-2 rounded-full bg-[#141416] text-white text-[10px] font-semibold tracking-wider uppercase hover:bg-black/80 transition-colors cursor-pointer"
                           >
                             Accept 🔥
+                          </button>
+                        )}
+                        {player.status !== 'locked' && player.status !== 'domino' && (
+                          <button
+                            onClick={() => handlePlayerDecision(player.id, 'domino')}
+                            className="px-3.5 py-2 rounded-full bg-[#FBBF24]/25 border border-[#FBBF24] text-[#111111] text-[10px] font-bold tracking-wider uppercase hover:bg-[#FBBF24] transition-colors cursor-pointer"
+                          >
+                            If 2+ Go ⚡
                           </button>
                         )}
                         {player.status !== 'fraidy-cat' && (
@@ -509,6 +763,7 @@ export default function SquadGameArena({
                 </button>
               </div>
             </div>
+          </div>
           </div>
         )}
 
