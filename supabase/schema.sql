@@ -107,3 +107,29 @@ create policy "Public insert stranger_guesses" on public.stranger_guesses for in
 
 create policy "Public read stranger_post_votes" on public.stranger_post_votes for select to anon, authenticated using (true);
 create policy "Public insert stranger_post_votes" on public.stranger_post_votes for insert to anon, authenticated with check (true);
+
+-- 6. ADVENTURE REWARDS SUBMISSIONS (1 Million Views Creator Program)
+create table if not exists public.adventure_reward_submissions (
+  id text primary key,
+  full_name text not null check (char_length(trim(full_name)) between 2 and 100),
+  email text not null,
+  platform text not null check (platform in ('Instagram', 'YouTube', 'Other')),
+  video_url text not null,
+  video_title text not null,
+  views_count bigint not null check (views_count >= 0),
+  proof_name text,
+  proof_data_url text,
+  status text not null default 'Pending' check (status in ('Pending', 'Under Review', 'Approved', 'Rejected')),
+  reviewer_note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_reward_submissions_created on public.adventure_reward_submissions (created_at desc);
+
+grant select, insert, update on public.adventure_reward_submissions to anon, authenticated;
+alter table public.adventure_reward_submissions enable row level security;
+
+create policy "Public read adventure_reward_submissions" on public.adventure_reward_submissions for select to anon, authenticated using (true);
+create policy "Public insert adventure_reward_submissions" on public.adventure_reward_submissions for insert to anon, authenticated with check (true);
+create policy "Public update adventure_reward_submissions" on public.adventure_reward_submissions for update to anon, authenticated using (true) with check (true);

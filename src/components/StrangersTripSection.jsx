@@ -2,9 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   ArrowUpRight,
+  Eye,
   EyeOff,
   Gift,
   HelpCircle,
+  RotateCcw,
   Search,
   ShieldAlert,
   Sparkles,
@@ -62,6 +64,7 @@ export default function StrangersTripSection({ onIncrementMetric }) {
   const [guessedId, setGuessedId] = useState(null);
   const [revealResult, setRevealResult] = useState(null); // 'won' | 'escaped' | null
   const [rewardWon, setRewardWon] = useState(SURPRISE_REWARDS[0]);
+  const [maskRadar, setMaskRadar] = useState(false);
 
   // Post-Trip Strangers Vote
   const [postVotes, setPostVotes] = useState({});
@@ -123,6 +126,13 @@ export default function StrangersTripSection({ onIncrementMetric }) {
       onIncrementMetric('squadsLocked');
       joinStrangerTripRemote(selectedMissionId, timeSlot, newMember);
     }
+  };
+
+  const handleUndoMatch = () => {
+    setStrangers((prev) => prev.filter((s) => !s.id.startsWith('s-you')));
+    setHasJoined(false);
+    setGuessedId(null);
+    setRevealResult(null);
   };
 
   const handleLockGuess = () => {
@@ -187,11 +197,11 @@ export default function StrangersTripSection({ onIncrementMetric }) {
         {/* KILN Studio Editorial Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-black/10">
           <div>
-            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#EA493A] block mb-3">
+            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C93325] block mb-3">
               SOLO EXPLORERS · MAX 20 STRANGERS PER TRIP
             </span>
             <h2 className="text-4xl sm:text-6xl font-normal tracking-[-0.035em] leading-[1.02]">
-              Strangers <span className="text-black/40">Mystery Trip.</span>
+              Strangers <span className="text-black/65">Mystery Trip.</span>
             </h2>
             <p className="text-xs sm:text-sm text-black/65 mt-3 max-w-2xl leading-relaxed">
               Don&apos;t wait on your group. Match with solo explorers picking the same activity and
@@ -277,13 +287,23 @@ export default function StrangersTripSection({ onIncrementMetric }) {
                   </button>
                 </form>
               ) : (
-                <div className="bg-[#141416] text-white rounded-2xl p-4 text-xs flex items-center justify-between">
-                  <span>
-                    Matched into <strong>{mission.shortLabel}</strong> ({timeSlot})
-                  </span>
-                  <span className="text-[#EA493A] font-bold uppercase tracking-wider text-[10px]">
-                    LIVE ✓
-                  </span>
+                <div className="bg-[#141416] text-white rounded-2xl p-4 text-xs flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#EA493A] mb-0.5">
+                      MATCHED · LIVE ✓
+                    </div>
+                    <span>
+                      <strong>{mission.shortLabel}</strong> ({timeSlot})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleUndoMatch}
+                    className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-[#EA493A] text-white text-[10px] font-semibold uppercase tracking-wider px-3.5 py-2 rounded-full transition-colors cursor-pointer shrink-0"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Undo
+                  </button>
                 </div>
               )}
 
@@ -299,10 +319,18 @@ export default function StrangersTripSection({ onIncrementMetric }) {
             {/* Studio Stone Card: Hidden Badge Radar (NO NAMES REVEALED!) */}
             <div className="bg-[#EAE7E1] rounded-2xl p-6 sm:p-7 border border-black/8">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-black/55">
+                <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-black/65">
                   SECRET GROUP RADAR
                 </span>
-                <EyeOff className="w-4 h-4 text-black/55" />
+                <button
+                  type="button"
+                  onClick={() => setMaskRadar((prev) => !prev)}
+                  aria-label={maskRadar ? 'Show Radar Counts' : 'Hide Radar Counts'}
+                  title={maskRadar ? 'Show Radar Counts' : 'Hide Radar Counts'}
+                  className="w-8 h-8 rounded-full bg-white/85 border border-black/10 text-[#141416] hover:bg-[#141416] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  {maskRadar ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                </button>
               </div>
               <h3 className="text-2xl font-normal tracking-[-0.02em] text-[#141416]">
                 Hidden Tags Inside This Group
@@ -315,7 +343,7 @@ export default function StrangersTripSection({ onIncrementMetric }) {
               <div className="grid grid-cols-3 gap-2.5 mt-5">
                 <div className="bg-white rounded-xl p-3.5 text-center">
                   <div className="text-2xl font-semibold text-[#EA493A]">
-                    {hiddenCounts['fraidy-cat']}
+                    {maskRadar ? '••' : hiddenCounts['fraidy-cat']}
                   </div>
                   <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
                     🐔 Fraidy-Cat
@@ -323,14 +351,16 @@ export default function StrangersTripSection({ onIncrementMetric }) {
                 </div>
                 <div className="bg-white rounded-xl p-3.5 text-center">
                   <div className="text-2xl font-semibold text-[#141416]">
-                    {hiddenCounts.kanjoos}
+                    {maskRadar ? '••' : hiddenCounts.kanjoos}
                   </div>
                   <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
                     💸 Cheapskate
                   </div>
                 </div>
                 <div className="bg-white rounded-xl p-3.5 text-center">
-                  <div className="text-2xl font-semibold text-[#141416]">{hiddenCounts.drama}</div>
+                  <div className="text-2xl font-semibold text-[#141416]">
+                    {maskRadar ? '••' : hiddenCounts.drama}
+                  </div>
                   <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
                     🎭 Drama
                   </div>
@@ -459,21 +489,29 @@ export default function StrangersTripSection({ onIncrementMetric }) {
                           {isSelectedGuess ? 'Suspect Selected' : 'Spot as Fraidy-Cat?'}
                         </button>
 
-                        {/* Post-trip quick roast vote */}
+                        {/* Post-trip quick roast vote with instant hover meaning tooltips */}
                         <div className="flex items-center gap-1 bg-[#FAF9F6] p-1 rounded-full">
                           {ROAST_BADGES.map((b) => (
-                            <button
-                              key={b.id}
-                              title={`Post-trip vote: ${b.label}`}
-                              onClick={() => handlePostVote(person.id, b.id)}
-                              className={`w-6 h-6 rounded-full text-[11px] flex items-center justify-center transition-transform cursor-pointer ${
-                                votedBadgeId === b.id
-                                  ? 'bg-[#141416] scale-110'
-                                  : 'opacity-55 hover:opacity-100'
-                              }`}
-                            >
-                              {b.emoji}
-                            </button>
+                            <div key={b.id} className="relative group/tip">
+                              <button
+                                type="button"
+                                aria-label={b.label}
+                                onClick={() => handlePostVote(person.id, b.id)}
+                                className={`w-7 h-7 rounded-full text-[12px] flex items-center justify-center transition-transform cursor-pointer ${
+                                  votedBadgeId === b.id
+                                    ? 'bg-[#141416] scale-110'
+                                    : 'opacity-65 hover:opacity-100 hover:scale-110'
+                                }`}
+                              >
+                                {b.emoji}
+                              </button>
+                              <div className="pointer-events-none opacity-0 group-hover/tip:opacity-100 translate-y-1 group-hover/tip:translate-y-0 transition-all duration-150 absolute bottom-full right-0 mb-2 z-50 w-44 bg-[#141416] text-white text-[10px] rounded-xl px-3 py-2 shadow-xl">
+                                <div className="font-bold uppercase tracking-wider text-[#EA493A]">
+                                  {b.emoji} {b.label}
+                                </div>
+                                <div className="text-white/75 mt-0.5 leading-snug">{b.desc}</div>
+                              </div>
+                            </div>
                           ))}
                         </div>
 
@@ -489,10 +527,10 @@ export default function StrangersTripSection({ onIncrementMetric }) {
               </div>
             </div>
 
-            <div className="mt-5 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-black/50">
+            <div className="mt-5 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-black/55">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5 text-[#EA493A]" />
-                Max group size: 20 strangers · Post-trip votes update everyone’s next-trip tag.
+                Max group size: 20 strangers · Suggested tags only — members choose their own votes.
               </span>
             </div>
           </div>

@@ -23,11 +23,35 @@ import {
   saveSquadChallengeRemote,
 } from '../lib/supabaseBackend';
 
+const CUSTOM_EMOJIS = ['☕', '⏰', '📸', '🐢', '👑', '🔥'];
+
+const QUICK_TAG_TEMPLATES = [
+  { label: 'KANJOOS MAKKHICHOOS', emoji: '💸', colorId: 'amber' },
+  { label: 'CERTIFIED DARPOK', emoji: '🐔', colorId: 'coral' },
+  { label: 'PALTI MAMU', emoji: '🎭', colorId: 'violet' },
+  { label: 'CHAI SPONSOR', emoji: '☕', colorId: 'emerald' },
+  { label: 'LATE LATIF', emoji: '⏰', colorId: 'charcoal' },
+];
+
+const CUSTOM_COLORS = [
+  { id: 'coral', label: 'Sunset Coral', hex: '#EA493A', bg: '#FFF1F0' },
+  { id: 'charcoal', label: 'Deep Charcoal', hex: '#141416', bg: '#EAE7E1' },
+  { id: 'amber', label: 'Amber Gold', hex: '#D97706', bg: '#FFFBEB' },
+  { id: 'emerald', label: 'Emerald', hex: '#059669', bg: '#ECFDF5' },
+  { id: 'violet', label: 'Royal Violet', hex: '#7C3AED', bg: '#F5F3FF' },
+];
+
+const CUSTOM_SIZES = [
+  { id: 'sm', label: 'Compact', className: 'text-[10px] px-2.5 py-1' },
+  { id: 'md', label: 'Standard', className: 'text-[11px] px-3 py-1.5' },
+  { id: 'lg', label: 'Bold Stamp', className: 'text-[13px] px-4 py-1.5 tracking-wider' },
+];
+
 const DEFAULT_PLAYERS = [
   { id: 'p1', name: 'You (Captain)', status: 'locked', role: 'Mission Starter', redeemed: false },
   { id: 'p2', name: 'Aman', status: 'pending', role: 'At Risk of Fraidy-Cat', redeemed: false },
   { id: 'p3', name: 'Rohit', status: 'pending', role: 'At Risk of Fraidy-Cat', redeemed: false },
-  { id: 'p4', name: 'Kabir', status: 'fraidy-cat', role: 'Chickened Out', redeemed: false },
+  { id: 'p4', name: 'Kabir', status: 'fraidy-cat', role: 'Sat This Out', redeemed: false },
 ];
 
 export default function SquadGameArena({
@@ -63,6 +87,13 @@ export default function SquadGameArena({
     p3: 'drama',
     p4: 'fraidy-cat',
   });
+
+  // User-Created Custom Tags (Suggested + Squad Custom Tags)
+  const [squadBadges, setSquadBadges] = useState(ROAST_BADGES);
+  const [customTagText, setCustomTagText] = useState('');
+  const [customTagEmoji, setCustomTagEmoji] = useState('☕');
+  const [customTagColorId, setCustomTagColorId] = useState('coral');
+  const [customTagSizeId, setCustomTagSizeId] = useState('md');
 
   const [secondsLeft, setSecondsLeft] = useState(23 * 3600 + 54 * 60 + 18);
 
@@ -285,7 +316,29 @@ export default function SquadGameArena({
 
   const handleDownloadPoster = () => {
     onIncrementMetric('cardsShared');
-    downloadStoryPoster({ squadName, mission, players, votes: roastVotes });
+    downloadStoryPoster({ squadName, mission, players, votes: roastVotes, badges: squadBadges });
+  };
+
+  const handleAddCustomTag = (e) => {
+    e.preventDefault();
+    const label = customTagText.trim().toUpperCase();
+    if (label.length < 2) return;
+    const colorObj = CUSTOM_COLORS.find((c) => c.id === customTagColorId) || CUSTOM_COLORS[0];
+    const sizeObj = CUSTOM_SIZES.find((s) => s.id === customTagSizeId) || CUSTOM_SIZES[1];
+    const newBadge = {
+      id: `custom-${Date.now().toString(36)}`,
+      label,
+      emoji: customTagEmoji,
+      color: colorObj.hex,
+      bg: colorObj.bg,
+      sizeClass: sizeObj.className,
+      desc: 'Custom squad-created tag.',
+      redeemRule: 'Squad decides how to clear this tag on the next Bucketlistt trip.',
+      isCustom: true,
+    };
+    setSquadBadges((prev) => [...prev, newBadge]);
+    setCustomTagText('');
+    confetti({ particleCount: 35, spread: 55, origin: { y: 0.72 } });
   };
 
   const hypePercent = Math.round((completedDares.length / mission.dares.length) * 100);
@@ -299,11 +352,11 @@ export default function SquadGameArena({
         {/* KILN Studio Editorial Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-black/10">
           <div>
-            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#EA493A] block mb-3">
+            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C93325] block mb-3">
               THE FRAIDY-CAT GAME · ZERO SIGN-UP
             </span>
             <h2 className="text-4xl sm:text-6xl font-normal tracking-[-0.035em] leading-[1.02]">
-              Play <span className="text-black/40">Fraidy-Cat.</span>
+              Play <span className="text-black/65">Fraidy-Cat.</span>
             </h2>
           </div>
 
@@ -736,7 +789,7 @@ export default function SquadGameArena({
                             onClick={() => handlePlayerDecision(player.id, 'fraidy-cat')}
                             className="px-4 py-2 rounded-full bg-white border border-black/15 text-[10px] font-semibold tracking-wider uppercase text-black/70 hover:border-[#EA493A] hover:text-[#EA493A] transition-colors cursor-pointer"
                           >
-                            Chicken Out
+                            Sit This Out
                           </button>
                         )}
                       </div>
@@ -853,22 +906,147 @@ export default function SquadGameArena({
             <div className="lg:col-span-7">
               <div className="pb-6 border-b border-black/10">
                 <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-black/45">
-                  LEVEL 03 · POST-TRIP ROAST TRIBUNAL
+                  LEVEL 03 · SQUAD-CREATED TAGS &amp; VOTING
                 </span>
                 <h3 className="text-3xl font-normal tracking-[-0.02em] mt-1">
-                  Vote Your Squad’s Verdict
+                  Create &amp; Vote Your Squad Tags
                 </h3>
-                <p className="text-xs text-black/55 mt-1.5">
-                  Anyone stamped <strong>Fraidy-Cat</strong> or <strong>Cheapskate</strong> can only
-                  remove that badge on their next Bucketlistt trip.
+                <p className="text-xs text-black/60 mt-1.5">
+                  Pick from our <strong>suggested tags</strong> below or{' '}
+                  <strong>create your own custom tag</strong> in any language, color &amp; font size.
+                  Tags are 100% user-chosen by your squad.
                 </p>
               </div>
 
-              <div className="divide-y divide-black/10 border-b border-black/10">
+              {/* Super-Easy 2-Step Custom Squad Tag Builder with Bouncy Animations */}
+              <form
+                onSubmit={handleAddCustomTag}
+                className="my-5 bg-[#F7F6F2] border border-black/10 rounded-2xl p-5 space-y-4 transition-all"
+              >
+                {/* Step 1: 1-Tap Quick Ideas OR Type Your Own */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#C93325]">
+                    STEP 1 · TYPE OR TAP A FUN TAG
+                  </span>
+                  {customTagText.trim() && (
+                    <span
+                      key={`${customTagText}-${customTagEmoji}-${customTagColorId}-${customTagSizeId}`}
+                      className={`animate-stamp font-bold rounded-full uppercase inline-flex items-center gap-1 shadow-sm ${
+                        (CUSTOM_SIZES.find((s) => s.id === customTagSizeId) || CUSTOM_SIZES[1])
+                          .className
+                      }`}
+                      style={{
+                        backgroundColor: (
+                          CUSTOM_COLORS.find((c) => c.id === customTagColorId) || CUSTOM_COLORS[0]
+                        ).bg,
+                        color: (
+                          CUSTOM_COLORS.find((c) => c.id === customTagColorId) || CUSTOM_COLORS[0]
+                        ).hex,
+                      }}
+                    >
+                      {customTagEmoji} {customTagText.trim().toUpperCase()}
+                    </span>
+                  )}
+                </div>
+
+                {/* 1-Tap Starter Chips */}
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_TAG_TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.label}
+                      type="button"
+                      onClick={() => {
+                        setCustomTagText(tpl.label);
+                        setCustomTagEmoji(tpl.emoji);
+                        setCustomTagColorId(tpl.colorId);
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-white border border-black/10 text-[10px] font-semibold text-[#141416] hover:border-[#EA493A] hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer"
+                    >
+                      {tpl.emoji} {tpl.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    maxLength={24}
+                    value={customTagText}
+                    onChange={(e) => setCustomTagText(e.target.value)}
+                    placeholder="Or type in your own language (e.g. CHAI SPONSOR)..."
+                    className="flex-1 bg-white border border-black/15 rounded-full px-4 py-2.5 text-xs sm:text-sm outline-none focus:border-[#141416] transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 rounded-full bg-[#141416] text-white text-[11px] font-semibold tracking-wider uppercase hover:bg-[#EA493A] hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0 shadow-sm"
+                  >
+                    + Add Tag
+                  </button>
+                </div>
+
+                {/* Step 2: Style It (Emoji, Color, Font Size) */}
+                <div className="pt-2 border-t border-black/8 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-black/45 mr-1">
+                      Step 2:
+                    </span>
+                    {CUSTOM_EMOJIS.map((em) => (
+                      <button
+                        key={em}
+                        type="button"
+                        onClick={() => setCustomTagEmoji(em)}
+                        className={`w-7 h-7 rounded-full text-xs flex items-center justify-center cursor-pointer transition-all duration-200 hover:scale-125 active:scale-90 ${
+                          customTagEmoji === em
+                            ? 'bg-[#141416] scale-110 shadow-sm'
+                            : 'bg-white border border-black/10'
+                        }`}
+                      >
+                        {em}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      {CUSTOM_COLORS.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          title={c.label}
+                          onClick={() => setCustomTagColorId(c.id)}
+                          className={`w-5 h-5 rounded-full cursor-pointer transition-all duration-200 hover:scale-125 active:scale-90 ${
+                            customTagColorId === c.id ? 'ring-2 ring-offset-2 ring-[#141416] scale-110' : ''
+                          }`}
+                          style={{ backgroundColor: c.hex }}
+                        />
+                      ))}
+                    </div>
+
+                    <div className="inline-flex bg-white border border-black/10 rounded-full p-0.5">
+                      {CUSTOM_SIZES.map((sz) => (
+                        <button
+                          key={sz.id}
+                          type="button"
+                          onClick={() => setCustomTagSizeId(sz.id)}
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer transition-all ${
+                            customTagSizeId === sz.id
+                              ? 'bg-[#141416] text-white'
+                              : 'text-black/60 hover:text-[#141416]'
+                          }`}
+                        >
+                          {sz.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <div className="divide-y divide-black/10 border-t border-b border-black/10">
                 {players.map((player) => {
                   const currentBadgeId = roastVotes[player.id] || 'fraidy-cat';
                   const currentBadge =
-                    ROAST_BADGES.find((b) => b.id === currentBadgeId) || ROAST_BADGES[0];
+                    squadBadges.find((b) => b.id === currentBadgeId) || squadBadges[0];
                   const isRoast = currentBadgeId !== 'sher';
 
                   return (
@@ -883,20 +1061,20 @@ export default function SquadGameArena({
                           )}
                         </div>
                         <span
-                          className={`text-[10px] font-bold tracking-[0.1em] px-3 py-1 rounded-full uppercase ${
-                            currentBadgeId === 'fraidy-cat'
-                              ? 'bg-[#EA493A] text-white'
-                              : currentBadgeId === 'sher'
-                              ? 'bg-[#141416] text-white'
-                              : 'bg-[#EAE7E1] text-[#141416]'
+                          className={`font-bold tracking-[0.1em] rounded-full uppercase ${
+                            currentBadge.sizeClass || 'text-[10px] px-3 py-1'
                           }`}
+                          style={{
+                            backgroundColor: currentBadge.bg || '#EAE7E1',
+                            color: currentBadge.color || '#141416',
+                          }}
                         >
                           {currentBadge.emoji} {currentBadge.label}
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {ROAST_BADGES.map((b) => (
+                      <div className="flex flex-wrap gap-2">
+                        {squadBadges.map((b) => (
                           <button
                             key={b.id}
                             onClick={() => handleVoteBadge(player.id, b.id)}
@@ -906,7 +1084,7 @@ export default function SquadGameArena({
                                 : 'bg-white text-black/65 border-black/12 hover:border-black/40'
                             }`}
                           >
-                            {b.emoji} {b.label.split(' ')[1] || b.label}
+                            {b.emoji} {b.label}
                           </button>
                         ))}
                       </div>
@@ -952,7 +1130,7 @@ export default function SquadGameArena({
                   </div>
                   {players.slice(0, 4).map((p) => {
                     const bId = roastVotes[p.id] || 'fraidy-cat';
-                    const b = ROAST_BADGES.find((x) => x.id === bId) || ROAST_BADGES[0];
+                    const b = squadBadges.find((x) => x.id === bId) || squadBadges[0];
                     return (
                       <div
                         key={p.id}
@@ -960,9 +1138,8 @@ export default function SquadGameArena({
                       >
                         <span className="font-medium text-[#141416]">{p.name}</span>
                         <span
-                          className={`font-semibold text-[10px] tracking-wider uppercase ${
-                            b.id === 'fraidy-cat' ? 'text-[#EA493A]' : 'text-black/70'
-                          }`}
+                          className="font-semibold text-[10px] tracking-wider uppercase"
+                          style={{ color: b.color || '#141416' }}
                         >
                           {b.emoji} {b.label}
                         </span>

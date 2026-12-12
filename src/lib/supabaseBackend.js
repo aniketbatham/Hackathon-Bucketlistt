@@ -225,3 +225,162 @@ export async function fetchStrangerPostVotesRemote(missionId, timeSlot) {
     return {};
   }
 }
+
+// ============================================================================
+// ADVENTURE REWARDS SUBMISSIONS (Manual Verification + Future API-Ready)
+// ============================================================================
+const REWARDS_STORAGE_KEY = 'bucketlistt_reward_submissions_v1';
+
+const SEED_REWARD_SUBMISSIONS = [
+  {
+    id: 'rew-demo-1',
+    fullName: 'Aarav Sharma',
+    email: 'aarav.travels@example.com',
+    platform: 'Instagram',
+    videoUrl: 'https://www.instagram.com/reel/example-rishikesh-bungee/',
+    videoTitle: '83m Rishikesh Bungee Jump — First Time POV',
+    viewsCount: 1420000,
+    proofName: 'ig-insights-1.4m.png',
+    proofDataUrl: '',
+    status: 'Under Review',
+    reviewerNote: 'Checking originality and public reel visibility.',
+    createdAt: '2026-12-10T10:30:00.000Z',
+  },
+  {
+    id: 'rew-demo-2',
+    fullName: 'Meera Kapoor',
+    email: 'meera.explores@example.com',
+    platform: 'YouTube',
+    videoUrl: 'https://www.youtube.com/shorts/example-bir-paragliding',
+    videoTitle: 'Flying Above Clouds in Bir Billing',
+    viewsCount: 2150000,
+    proofName: 'yt-studio-2.1m.jpg',
+    proofDataUrl: '',
+    status: 'Approved',
+    reviewerNote: 'Verified genuine views. Eligible for Himalayan Expedition Pass.',
+    createdAt: '2026-12-08T15:15:00.000Z',
+  },
+];
+
+function readLocalRewards() {
+  try {
+    const raw = localStorage.getItem(REWARDS_STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+    localStorage.setItem(REWARDS_STORAGE_KEY, JSON.stringify(SEED_REWARD_SUBMISSIONS));
+    return SEED_REWARD_SUBMISSIONS;
+  } catch {
+    return SEED_REWARD_SUBMISSIONS;
+  }
+}
+
+function writeLocalRewards(items) {
+  try {
+    localStorage.setItem(REWARDS_STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export async function fetchRewardSubmissions() {
+  if (!supabase) {
+    return { items: readLocalRewards(), source: 'local' };
+  }
+  try {
+    const { data, error } = await supabase
+      .from('adventure_reward_submissions')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    const mapped = (data || []).map((row) => ({
+      id: row.id,
+      fullName: row.full_name,
+      email: row.email,
+      platform: row.platform,
+      videoUrl: row.video_url,
+      videoTitle: row.video_title,
+      viewsCount: Number(row.views_count),
+      proofName: row.proof_name || '',
+      proofDataUrl: row.proof_data_url || '',
+      status: row.status,
+      reviewerNote: row.reviewer_note || '',
+      createdAt: row.created_at,
+    }));
+    return { items: mapped, source: 'supabase' };
+  } catch {
+    return { items: readLocalRewards(), source: 'local' };
+  }
+}
+
+export async function createRewardSubmission(payload) {
+  const newRecord = {
+    id: `rew-${Date.now().toString(36)}`,
+    fullName: payload.fullName,
+    email: payload.email,
+    platform: payload.platform,
+    videoUrl: payload.videoUrl,
+    videoTitle: payload.videoTitle,
+    viewsCount: Number(payload.viewsCount),
+    proofName: payload.proofName || '',
+    proofDataUrl: payload.proofDataUrl || '',
+    status: 'Pending',
+    reviewerNote: '',
+    createdAt: new Date().toISOString(),
+  };
+
+  const currentLocal = readLocalRewards();
+  writeLocalRewards([newRecord, ...currentLocal]);
+
+  if (!supabase) {
+    return { record: newRecord, source: 'local' };
+  }
+
+  try {
+    const { error } = await supabase.from('adventure_reward_submissions').insert({
+      id: newRecord.id,
+      full_name: newRecord.fullName,
+      email: newRecord.email,
+      platform: newRecord.platform,
+      video_url: newRecord.videoUrl,
+      video_title: newRecord.videoTitle,
+      views_count: newRecord.viewsCount,
+      proof_name: newRecord.proofName,
+      proof_data_url: newRecord.proofDataUrl,
+      status: newRecord.status,
+      reviewer_note: newRecord.reviewerNote,
+      created_at: newRecord.createdAt,
+      updated_at: newRecord.createdAt,
+    });
+    if (error) throw error;
+    return { record: newRecord, source: 'supabase' };
+  } catch {
+    return { record: newRecord, source: 'local' };
+  }
+}
+
+export async function updateRewardSubmissionStatus(id, status, reviewerNote = '') {
+  const currentLocal = readLocalRewards();
+  const updatedLocal = currentLocal.map((item) =>
+    item.id === id ? { ...item, status, reviewerNote } : item
+  );
+  writeLocalRewards(updatedLocal);
+
+  if (!supabase) {
+    return { source: 'local' };
+  }
+
+  try {
+    const { error } = await supabase
+      .from('adventure_reward_submissions')
+      .update({
+        status,
+        reviewer_note: reviewerNote,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id);
+    if (error) throw error;
+    return { source: 'supabase' };
+  } catch {
+    return { source: 'local' };
+  }
+}
