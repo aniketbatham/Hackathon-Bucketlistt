@@ -15,6 +15,10 @@ import {
 } from 'lucide-react';
 import { MISSIONS, ROAST_BADGES } from '../data/missions';
 import { downloadStoryPoster } from '../utils/posterGenerator';
+import {
+  fetchSquadChallengeRemote,
+  saveSquadChallengeRemote,
+} from '../lib/supabaseBackend';
 
 const DEFAULT_PLAYERS = [
   { id: 'p1', name: 'You (Captain)', status: 'locked', role: 'Mission Starter', redeemed: false },
@@ -30,6 +34,17 @@ export default function SquadGameArena({
   onChangeTab,
   onIncrementMetric,
 }) {
+  const [challengeId, setChallengeId] = useState(() => {
+    try {
+      const existing = localStorage.getItem('squadbet_challenge_id_v1');
+      if (existing) return existing;
+      const created = `sq_${Date.now().toString(36)}`;
+      localStorage.setItem('squadbet_challenge_id_v1', created);
+      return created;
+    } catch {
+      return `sq_${Date.now().toString(36)}`;
+    }
+  });
   const [squadName, setSquadName] = useState('Hostel 4 Gang');
   const [players, setPlayers] = useState(DEFAULT_PLAYERS);
   const [newFriendName, setNewFriendName] = useState('');
@@ -59,16 +74,41 @@ export default function SquadGameArena({
       if (hash && hash.startsWith('#challenge=')) {
         const raw = decodeURIComponent(hash.replace('#challenge=', ''));
         const parsed = JSON.parse(atob(raw));
+        if (parsed.id) setChallengeId(parsed.id);
         if (parsed.squadName) setSquadName(parsed.squadName);
         if (parsed.missionId) onSelectMissionId(parsed.missionId);
         if (Array.isArray(parsed.players) && parsed.players.length > 0) {
           setPlayers(parsed.players);
         }
+      } else {
+        fetchSquadChallengeRemote(challengeId).then((remote) => {
+          if (!remote) return;
+          if (remote.squadName) setSquadName(remote.squadName);
+          if (remote.missionId) onSelectMissionId(remote.missionId);
+          if (Array.isArray(remote.players) && remote.players.length > 0) {
+            setPlayers(remote.players);
+          }
+          if (remote.screamBet) setScreamBet(remote.screamBet);
+          if (Array.isArray(remote.completedDares)) setCompletedDares(remote.completedDares);
+          if (remote.roastVotes) setRoastVotes(remote.roastVotes);
+        });
       }
     } catch {
       // Ignore malformed hash
     }
-  }, [onSelectMissionId]);
+  }, [onSelectMissionId, challengeId]);
+
+  useEffect(() => {
+    saveSquadChallengeRemote({
+      id: challengeId,
+      squadName,
+      missionId: selectedMissionId,
+      players,
+      screamBet,
+      completedDares,
+      roastVotes,
+    });
+  }, [challengeId, squadName, selectedMissionId, players, screamBet, completedDares, roastVotes]);
 
   const mission = useMemo(
     () => MISSIONS.find((m) => m.id === selectedMissionId) || MISSIONS[0],
