@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Eye, Play, Sparkles, X } from 'lucide-react';
+import { Play, Sparkles, X } from 'lucide-react';
 import { BUCKETLISTT_BASE_URL } from '../data/missions';
 
-const TOP_REELS = [
+const SQUAD_REELS = [
   {
     id: 'r1',
     title: '83m Rishikesh Bungee Freefall',
     creator: '@aarav.explores',
-    views: '5.4M Views',
     city: 'Rishikesh, UK',
     image: '/images/bungee.jpg',
     hook: '“3... 2... 1... and straight into the Himalayan gorge.”',
@@ -16,7 +15,6 @@ const TOP_REELS = [
     id: 'r2',
     title: 'Ganga Grade III+ Rapids POV',
     creator: '@meera.trails',
-    views: '4.1M Views',
     city: 'Rishikesh, UK',
     image: '/images/rafting.jpg',
     hook: '“When the 6ft Rollercoaster wave hit our whole raft.”',
@@ -25,7 +23,6 @@ const TOP_REELS = [
     id: 'r3',
     title: 'Flying Above Clouds at 8,000ft',
     creator: '@kabir.flies',
-    views: '3.6M Views',
     city: 'Bir Billing, HP',
     image: '/images/paragliding.jpg',
     hook: '“Five steps off the ridge and pure silence above the Himalayas.”',
@@ -34,7 +31,6 @@ const TOP_REELS = [
     id: 'r4',
     title: '120 km/h Tehri Giant Swing',
     creator: '@rohan.adrenaline',
-    views: '2.9M Views',
     city: 'Tehri Lake, UK',
     image: '/images/swing.jpg',
     hook: '“That 1-second weightless drop over emerald water.”',
@@ -43,7 +39,6 @@ const TOP_REELS = [
     id: 'r5',
     title: '600m Misty Pine Zipline',
     creator: '@zoya.wander',
-    views: '2.4M Views',
     city: 'Mussoorie, UK',
     image: '/images/zipline.jpg',
     hook: '“Gliding across two mountain peaks at 70 km/h.”',
@@ -52,7 +47,6 @@ const TOP_REELS = [
     id: 'r6',
     title: '20ft Ganga Cliff Jump Dare',
     creator: '@dev.unfiltered',
-    views: '1.9M Views',
     city: 'Rishikesh, UK',
     image: '/images/rafting.jpg',
     hook: '“No countdown, no hesitation — whole squad jumped together.”',
@@ -61,7 +55,6 @@ const TOP_REELS = [
     id: 'r7',
     title: 'First-Time Bungee Reaction',
     creator: '@ananya.reels',
-    views: '1.7M Views',
     city: 'Rishikesh, UK',
     image: '/images/bungee.jpg',
     hook: '“Went from terrified on the platform to booking the next trip.”',
@@ -70,7 +63,6 @@ const TOP_REELS = [
     id: 'r8',
     title: 'Bir Sunset Tandem Spiral',
     creator: '@vikram.vlogs',
-    views: '1.5M Views',
     city: 'Bir Billing, HP',
     image: '/images/paragliding.jpg',
     hook: '“Golden hour spirals above the Kangra valley.”',
@@ -79,7 +71,6 @@ const TOP_REELS = [
     id: 'r9',
     title: 'Tehri Lake Canyon Tandem',
     creator: '@tara.travels',
-    views: '1.3M Views',
     city: 'Tehri, UK',
     image: '/images/swing.jpg',
     hook: '“Best friends screaming at the exact same second.”',
@@ -88,14 +79,13 @@ const TOP_REELS = [
     id: 'r10',
     title: 'Pine Valley Sky Crossing',
     creator: '@kunal.roams',
-    views: '1.1M Views',
     city: 'Mussoorie, UK',
     image: '/images/zipline.jpg',
-    hook: '“POV footage that hit 1.1M in 48 hours.”',
+    hook: '“Zero flaking — booked and flown in one weekend.”',
   },
 ];
 
-export default function ReelGalleryRing({ onSubmitClick, onBackHome }) {
+export default function ReelGalleryRing({ onStartChallenge }) {
   const [angle, setAngle] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [selectedReel, setSelectedReel] = useState(null);
@@ -135,37 +125,28 @@ export default function ReelGalleryRing({ onSubmitClick, onBackHome }) {
     draggingRef.current = false;
   };
 
-  const total = TOP_REELS.length;
+  const total = SQUAD_REELS.length;
   const stepDeg = 360 / total;
 
   return (
-    <section className="relative w-full bg-white text-[#141416] pt-28 pb-16 sm:pt-32 sm:pb-20 overflow-hidden border-b border-black/10 select-none">
-      {/* Unified Rewards Hero Header + 3D Gallery Ring (Zero Duplicate Hero!) */}
+    <section
+      id="reel-ring-section"
+      className="relative z-30 w-full bg-white text-[#141416] py-20 sm:py-28 overflow-hidden border-t border-black/10 select-none"
+    >
+      {/* Header above the 3D Gallery Ring */}
       <div className="max-w-4xl mx-auto text-center px-5 mb-6 sm:mb-10">
-        <div className="mb-4">
-          <button
-            type="button"
-            onClick={onBackHome}
-            className="inline-flex items-center gap-1.5 bg-[#FAF9F6] border border-black/15 text-[#141416] text-[11px] font-semibold tracking-[0.08em] uppercase px-4 py-2 rounded-full hover:bg-[#141416] hover:text-white transition-colors cursor-pointer"
-          >
-            ← Back to Main Page
-          </button>
-        </div>
         <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C93325] block mb-3">
-          ADVENTURE REWARDS · YOUR ADVENTURE COULD TAKE YOU SOMEWHERE EXTRAORDINARY
+          REAL SQUAD MOMENTS · BUCKETLISTT
         </span>
-        <h1 className="text-4xl sm:text-6xl font-normal tracking-[-0.035em] leading-[1.03]">
-          Turn Your Adventures <span className="text-black/40">Into Rewards.</span>
-        </h1>
+        <h2 className="text-4xl sm:text-5xl font-normal tracking-[-0.03em] leading-[1.05]">
+          Trips That <span className="text-black/40">Actually Happened.</span>
+        </h2>
         <p className="text-xs sm:text-sm text-black/65 mt-3 max-w-xl mx-auto leading-relaxed">
-          Hit <strong className="text-[#141416]">1M+ genuine views</strong> on your adventure reel,{' '}
-          <strong className="text-[#EA493A]">tag @bucketlistt</strong>, and unlock{' '}
-          <strong className="text-[#141416]">1 free Bucketlistt adventure + a Surprise Reward</strong>{' '}
-          — redeem anytime within <strong className="text-[#141416]">1 year</strong>.
+          Real friend groups who beat the group chat, locked their slots, and lived the thrill.
         </p>
       </div>
 
-      {/* True 3D Cylindrical Gallery Ring (exact match to lowfi-card-v1.mp4) */}
+      {/* True 3D Cylindrical Gallery Ring */}
       <div
         className="relative w-full h-[330px] sm:h-[400px] flex items-center justify-center cursor-grab active:cursor-grabbing"
         style={{ perspective: '1350px' }}
@@ -187,11 +168,10 @@ export default function ReelGalleryRing({ onSubmitClick, onBackHome }) {
             transition: draggingRef.current ? 'none' : 'transform 0.04s linear',
           }}
         >
-          {TOP_REELS.map((reel, idx) => {
+          {SQUAD_REELS.map((reel, idx) => {
             const cardAngle = idx * stepDeg;
-            // Calculate front-facing factor (-1 back, +1 front) for subtle depth fade
             const rad = ((cardAngle + angle) * Math.PI) / 180;
-            const frontFactor = Math.cos(rad); // +1 when facing user, -1 when in back
+            const frontFactor = Math.cos(rad);
             const opacity = 0.25 + ((frontFactor + 1) / 2) * 0.75;
 
             return (
@@ -213,13 +193,12 @@ export default function ReelGalleryRing({ onSubmitClick, onBackHome }) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
 
-                {/* Top Views Pill */}
-                <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-md text-[#141416] text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full inline-flex items-center gap-1 shadow-sm">
-                  <Eye className="w-2.5 h-2.5 text-[#EA493A]" />
-                  {reel.views}
+                {/* Top City Pill (No Views!) */}
+                <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-md text-[#141416] text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
+                  {reel.city}
                 </div>
 
-                {/* Center Play Icon (exact match to lowfi-card-v1) */}
+                {/* Center Play Icon */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md text-[#141416] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-[#EA493A] group-hover:text-white transition-all">
                     <Play className="w-4 h-4 fill-current ml-0.5" />
@@ -239,33 +218,23 @@ export default function ReelGalleryRing({ onSubmitClick, onBackHome }) {
         </div>
       </div>
 
-      {/* Caption Below Ring: "Your Reel Could Be Featured Here" */}
+      {/* Caption Below Ring */}
       <div className="max-w-2xl mx-auto text-center px-5 mt-12 sm:mt-16">
         <div className="inline-flex items-center gap-1.5 bg-[#FAF9F6] border border-black/10 px-4 py-1.5 rounded-full text-[11px] font-semibold text-[#141416] mb-3">
           <Sparkles className="w-3.5 h-3.5 text-[#EA493A]" />
-          Your Reel Could Be Featured Here Next
+          Your Squad’s Next Reel Belongs Here
         </div>
         <p className="text-xs sm:text-sm text-black/65 leading-relaxed">
-          We spotlight the highest-viewed creator reels right in this 3D ring.{' '}
-          <strong className="text-[#EA493A]">Don&apos;t forget to tag @bucketlistt</strong> when
-          you post — hit <strong className="text-[#141416]">1M+ genuine views</strong> to unlock{' '}
-          <strong className="text-[#141416]">1 free adventure + a Surprise Bonus Reward</strong>{' '}
-          redeemable anytime within <strong className="text-[#141416]">1 year</strong>.
+          Stop letting adventure reels die in the group chat. Throw a Fraidy-Cat Challenge, lock
+          your slots on Bucketlistt, and turn “someday” into your next story.
         </p>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-5">
           <button
             type="button"
-            onClick={onSubmitClick}
+            onClick={onStartChallenge}
             className="inline-flex items-center gap-2 bg-[#141416] text-white text-[11px] font-semibold tracking-[0.1em] uppercase px-6 py-3 rounded-full hover:bg-[#EA493A] transition-colors cursor-pointer"
           >
-            Submit Your Reel to Get Featured →
-          </button>
-          <button
-            type="button"
-            onClick={onBackHome}
-            className="inline-flex items-center gap-2 bg-[#FAF9F6] border border-black/15 text-[#141416] text-[11px] font-semibold tracking-[0.1em] uppercase px-5 py-3 rounded-full hover:bg-[#141416] hover:text-white transition-colors cursor-pointer"
-          >
-            ← Main Page
+            Start Your Fraidy-Cat Challenge →
           </button>
         </div>
       </div>
@@ -288,12 +257,12 @@ export default function ReelGalleryRing({ onSubmitClick, onBackHome }) {
                 <X className="w-4 h-4" />
               </button>
               <div className="absolute bottom-3.5 left-3.5 bg-white/95 text-[#141416] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                {selectedReel.views} · {selectedReel.city}
+                {selectedReel.city}
               </div>
             </div>
             <div className="p-6">
               <div className="text-[10px] font-bold uppercase tracking-widest text-[#EA493A]">
-                FEATURED TOP REEL · {selectedReel.creator}
+                SQUAD REEL · {selectedReel.creator}
               </div>
               <h4 className="text-xl font-medium mt-1">{selectedReel.title}</h4>
               <p className="text-xs text-black/65 mt-2">{selectedReel.hook}</p>
@@ -309,11 +278,11 @@ export default function ReelGalleryRing({ onSubmitClick, onBackHome }) {
                 <button
                   onClick={() => {
                     setSelectedReel(null);
-                    onSubmitClick();
+                    onStartChallenge();
                   }}
                   className="px-4 py-3 rounded-full bg-[#FAF9F6] border border-black/15 text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
                 >
-                  Submit Yours
+                  Challenge Squad
                 </button>
               </div>
             </div>

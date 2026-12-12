@@ -6,7 +6,7 @@ import MissionsShowcase from './components/MissionsShowcase';
 import RoastWallSection from './components/RoastWallSection';
 import SquadGameArena from './components/SquadGameArena';
 import StrangersTripSection from './components/StrangersTripSection';
-import AdventureRewardsPage from './components/AdventureRewardsPage';
+import ReelGalleryRing from './components/ReelGalleryRing';
 import { BUCKETLISTT_BASE_URL } from './data/missions';
 import { ArrowUpRight } from 'lucide-react';
 import { fetchCampaignMetrics, syncCampaignMetric } from './lib/supabaseBackend';
@@ -20,7 +20,6 @@ const INITIAL_METRICS = {
 
 export default function App() {
   const [activePage, setActivePage] = useState(() => {
-    if (window.location.hash === '#rewards') return 'rewards';
     if (window.location.hash === '#strangers') return 'strangers';
     return 'home';
   });
@@ -68,17 +67,12 @@ export default function App() {
 
   const handleNavigatePage = useCallback((page, targetSectionId = null) => {
     setActivePage(page);
-    if (page === 'rewards') {
-      window.location.hash = '#rewards';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
     if (page === 'strangers') {
       window.location.hash = '#strangers';
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    if (window.location.hash === '#rewards' || window.location.hash === '#strangers') {
+    if (window.location.hash === '#strangers') {
       history.replaceState(null, '', window.location.pathname);
     }
     requestAnimationFrame(() => {
@@ -126,11 +120,7 @@ export default function App() {
         onTrackBucketlistt={() => incrementMetric('bucketlisttClicks')}
       />
 
-      {activePage === 'rewards' ? (
-        <main>
-          <AdventureRewardsPage onBackHome={() => handleNavigatePage('home')} />
-        </main>
-      ) : activePage === 'strangers' ? (
+      {activePage === 'strangers' ? (
         <main>
           <StrangersTripSection
             onIncrementMetric={incrementMetric}
@@ -151,7 +141,10 @@ export default function App() {
           {/* 4. Dark Tilted Masonry ROAST WALL (KILN ARCHIVE Style) */}
           <RoastWallSection onOpenRoast={() => scrollToGame('level3')} />
 
-          {/* 5. Interactive 3-Level Multiplayer Squad Game */}
+          {/* 5. 3D Round Reel Gallery (Real Squad Moments) */}
+          <ReelGalleryRing onStartChallenge={() => scrollToGame('level1')} />
+
+          {/* 6. Interactive 3-Level Multiplayer Squad Game */}
           <SquadGameArena
             selectedMissionId={selectedMissionId}
             onSelectMissionId={setSelectedMissionId}

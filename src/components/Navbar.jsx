@@ -53,7 +53,7 @@ export default function Navbar({
         >
           <span
             className={`text-[30px] sm:text-[36px] font-normal tracking-[-0.04em] leading-none inline-flex items-baseline select-none transition-colors duration-300 ${
-              activePage === 'rewards' || activePage === 'strangers' || overLightBg
+              activePage === 'strangers' || overLightBg
                 ? 'text-[#141416]'
                 : 'text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]'
             }`}
@@ -64,7 +64,7 @@ export default function Navbar({
               <svg
                 viewBox="0 0 28 20"
                 className={`absolute -top-[10px] sm:-top-[12px] left-1/2 -translate-x-1/2 w-[18px] sm:w-[22px] h-auto pointer-events-none transition-colors duration-300 ${
-                  activePage === 'rewards' || activePage === 'strangers' || overLightBg
+                  activePage === 'strangers' || overLightBg
                     ? 'text-[#D93829]'
                     : 'text-white'
                 }`}
@@ -87,7 +87,7 @@ export default function Navbar({
           </span>
         </button>
 
-        {/* Top-right pills: Play Fraidy-Cat | Strangers Trip | Rewards | 2-line menu */}
+        {/* Top-right pills: Play Fraidy-Cat | Strangers Trip | 2-line menu */}
         <div className="pointer-events-auto flex items-center gap-2.5">
           <button
             onClick={() => {
@@ -115,17 +115,6 @@ export default function Navbar({
             className={`hidden md:inline-flex ${pillClass(activePage === 'strangers')}`}
           >
             Strangers Trip
-          </button>
-
-          <button
-            onClick={() => {
-              setActiveNav('rewards');
-              setMenuOpen(false);
-              onNavigatePage('rewards');
-            }}
-            className={`inline-flex ${pillClass(activePage === 'rewards')}`}
-          >
-            Rewards
           </button>
 
           <button
@@ -176,15 +165,6 @@ export default function Navbar({
                 className="text-left text-2xl sm:text-4xl font-light tracking-tight text-white/85 hover:text-white hover:translate-x-2 transition-all cursor-pointer"
               >
                 06 — Strangers Mystery Trip
-              </button>
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  onNavigatePage('rewards');
-                }}
-                className="text-left text-2xl sm:text-4xl font-light tracking-tight text-[#EA493A] hover:text-white hover:translate-x-2 transition-all cursor-pointer"
-              >
-                07 — Adventure Rewards
               </button>
             </nav>
 
