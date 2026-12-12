@@ -8,6 +8,7 @@ import SquadGameArena from './components/SquadGameArena';
 import StrangersTripSection from './components/StrangersTripSection';
 import { BUCKETLISTT_BASE_URL } from './data/missions';
 import { ArrowUpRight } from 'lucide-react';
+import { fetchCampaignMetrics, syncCampaignMetric } from './lib/supabaseBackend';
 
 const INITIAL_METRICS = {
   challengesCreated: 14,
@@ -29,6 +30,18 @@ export default function App() {
   });
 
   useEffect(() => {
+    let mounted = true;
+    fetchCampaignMetrics().then((remote) => {
+      if (mounted && remote) {
+        setMetrics(remote);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem('squadbet_metrics_v1', JSON.stringify(metrics));
     } catch {
@@ -37,10 +50,14 @@ export default function App() {
   }, [metrics]);
 
   const incrementMetric = useCallback((key) => {
-    setMetrics((prev) => ({
-      ...prev,
-      [key]: (prev[key] || 0) + 1,
-    }));
+    setMetrics((prev) => {
+      const next = {
+        ...prev,
+        [key]: (prev[key] || 0) + 1,
+      };
+      syncCampaignMetric(key, next);
+      return next;
+    });
   }, []);
 
   const scrollToGame = useCallback((tab = 'level1') => {

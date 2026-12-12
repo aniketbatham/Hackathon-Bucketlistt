@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   ArrowUpRight,
@@ -11,6 +11,14 @@ import {
   Users,
 } from 'lucide-react';
 import { MISSIONS, ROAST_BADGES } from '../data/missions';
+import {
+  clearFattuTagsRemote,
+  fetchStrangerMembersRemote,
+  fetchStrangerPostVotesRemote,
+  joinStrangerTripRemote,
+  recordStrangerGuessRemote,
+  recordStrangerPostVoteRemote,
+} from '../lib/supabaseBackend';
 
 const TIME_SLOTS = [
   'This Weekend · Morning Batch',
@@ -55,6 +63,29 @@ export default function StrangersTripSection({ onIncrementMetric }) {
   // Post-Trip Strangers Vote
   const [postVotes, setPostVotes] = useState({});
 
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([
+      fetchStrangerMembersRemote(selectedMissionId, timeSlot),
+      fetchStrangerPostVotesRemote(selectedMissionId, timeSlot),
+    ]).then(([remoteMembers, remoteVotes]) => {
+      if (!mounted) return;
+      if (remoteMembers && remoteMembers.length > 0) {
+        const mergedIds = new Set(remoteMembers.map((m) => m.id));
+        const remainingDefaults = INITIAL_STRANGERS.filter((s) => !mergedIds.has(s.id));
+        setStrangers([...remoteMembers, ...remainingDefaults].slice(0, 20));
+      } else {
+        setStrangers(INITIAL_STRANGERS);
+      }
+      if (remoteVotes) {
+        setPostVotes(remoteVotes);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [selectedMissionId, timeSlot]);
+
   const mission = useMemo(
     () => MISSIONS.find((m) => m.id === selectedMissionId) || MISSIONS[0],
     [selectedMissionId]
@@ -75,13 +106,17 @@ export default function StrangersTripSection({ onIncrementMetric }) {
     if (strangers.length >= 20) return;
 
     if (!hasJoined) {
-      setStrangers((prev) => [
-        { id: 's-you', name: `${trimmed} (You)`, vibe: 'Matched Solo', secretBadge: 'sher' },
-        ...prev,
-      ]);
+      const newMember = {
+        id: `s-you-${Date.now().toString(36)}`,
+        name: `${trimmed} (You)`,
+        vibe: 'Matched Solo',
+        secretBadge: 'sher',
+      };
+      setStrangers((prev) => [newMember, ...prev]);
       setHasJoined(true);
       confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
       onIncrementMetric('squadsLocked');
+      joinStrangerTripRemote(selectedMissionId, timeSlot, newMember);
     }
   };
 
@@ -96,6 +131,14 @@ export default function StrangersTripSection({ onIncrementMetric }) {
       setRewardWon(randomReward);
       setRevealResult('won');
       confetti({ particleCount: 80, spread: 75, origin: { y: 0.65 } });
+      recordStrangerGuessRemote({
+        missionId: selectedMissionId,
+        timeSlot,
+        guesserName: userName.trim() || 'Solo Explorer',
+        guessedMemberId: guessedId,
+        result: 'won',
+        rewardWon: randomReward,
+      });
     } else {
       // Nobody caught the real Fattu — real Fattu clears their tag!
       setRevealResult('escaped');
@@ -104,11 +147,25 @@ export default function StrangersTripSection({ onIncrementMetric }) {
           s.secretBadge === 'fattu' ? { ...s, secretBadge: 'sher', clearedTag: true } : s
         )
       );
+      clearFattuTagsRemote(selectedMissionId, timeSlot);
+      recordStrangerGuessRemote({
+        missionId: selectedMissionId,
+        timeSlot,
+        guesserName: userName.trim() || 'Solo Explorer',
+        guessedMemberId: guessedId,
+        result: 'escaped',
+      });
     }
   };
 
   const handlePostVote = (personId, badgeId) => {
     setPostVotes((prev) => ({ ...prev, [personId]: badgeId }));
+    recordStrangerPostVoteRemote({
+      missionId: selectedMissionId,
+      timeSlot,
+      targetMemberId: personId,
+      badgeId,
+    });
   };
 
   const handleBookSolo = () => {
