@@ -75,7 +75,9 @@ export default function MissionsShowcase({ onSelectMission }) {
               <div
                 key={mission.id}
                 onClick={() => onSelectMission(mission.id)}
-                className="absolute w-[84vw] sm:w-[58vw] md:w-[44vw] max-w-[580px] aspect-[4/3] rounded-xl overflow-hidden shadow-[0_28px_70px_rgba(0,0,0,0.22)] cursor-pointer pointer-events-auto group transition-shadow duration-300 hover:shadow-[0_32px_85px_rgba(255,59,48,0.28)]"
+                className={`absolute w-[84vw] sm:w-[58vw] md:w-[44vw] max-w-[580px] aspect-[4/3] rounded-xl overflow-hidden shadow-[0_28px_70px_rgba(0,0,0,0.22)] cursor-pointer group transition-shadow duration-300 hover:shadow-[0_32px_85px_rgba(255,59,48,0.28)] ${
+                  opacity > 0.2 ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
                 style={{
                   transform: `perspective(1200px) translate3d(0, ${translateY}vh, 0) scale(${scale}) rotateX(${rotateX}deg)`,
                   opacity,
