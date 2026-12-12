@@ -35,10 +35,10 @@ export default function HeroSection({ onStartChallenge }) {
   return (
     <section
       id="hero-section"
-      className="relative w-full min-h-[105vh] bg-[#DDD9D2] overflow-hidden flex flex-col justify-center select-none"
+      className="relative w-full min-h-[105vh] bg-[#D0D3D6] overflow-hidden flex flex-col justify-center select-none"
       style={{
         background:
-          'radial-gradient(circle at 68% 36%, #ECE9E2 0%, #DDD9D2 55%, #CEC9C0 100%)',
+          'radial-gradient(circle at 68% 36%, #E5E7EA 0%, #D0D3D6 55%, #C4C8CC 100%)',
       }}
     >
       {/* Floating Parallax Card 1 (Top-Left, behind/around text — exact frame_001 placement) */}
