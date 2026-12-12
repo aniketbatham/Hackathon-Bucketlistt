@@ -54,8 +54,11 @@ export default function StrangersTripSection({ onIncrementMetric }) {
   const [selectedMissionId, setSelectedMissionId] = useState(MISSIONS[0].id);
   const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
   const [userName, setUserName] = useState('');
-  const [hasJoined, setHasJoined] = useState(false);
+  const [joinedSlots, setJoinedSlots] = useState({});
   const [strangers, setStrangers] = useState(INITIAL_STRANGERS);
+
+  const slotKey = `${selectedMissionId}::${timeSlot}`;
+  const hasJoined = Boolean(joinedSlots[slotKey]);
 
   // Secret Fraidy-Cat Guess Game
   const [guessedId, setGuessedId] = useState(null);
@@ -68,6 +71,8 @@ export default function StrangersTripSection({ onIncrementMetric }) {
 
   useEffect(() => {
     let mounted = true;
+    setGuessedId(null);
+    setRevealResult(null);
     Promise.all([
       fetchStrangerMembersRemote(selectedMissionId, timeSlot),
       fetchStrangerPostVotesRemote(selectedMissionId, timeSlot),
@@ -116,7 +121,7 @@ export default function StrangersTripSection({ onIncrementMetric }) {
         secretBadge: 'sher',
       };
       setStrangers((prev) => [newMember, ...prev]);
-      setHasJoined(true);
+      setJoinedSlots((prev) => ({ ...prev, [slotKey]: true }));
       confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
       onIncrementMetric('squadsLocked');
       joinStrangerTripRemote(selectedMissionId, timeSlot, newMember);

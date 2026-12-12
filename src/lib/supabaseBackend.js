@@ -157,7 +157,7 @@ export async function clearFattuTagsRemote(missionId, timeSlot) {
       .update({ secret_badge: 'sher', cleared_tag: true })
       .eq('mission_id', missionId)
       .eq('time_slot', timeSlot)
-      .eq('secret_badge', 'fattu');
+      .in('secret_badge', ['fraidy-cat', 'fattu']);
   } catch {
     // Non-blocking
   }

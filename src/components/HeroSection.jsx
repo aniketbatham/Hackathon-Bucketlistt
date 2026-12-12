@@ -248,12 +248,18 @@ export default function HeroSection({ onStartChallenge }) {
           <ArrowRight className="w-4 h-4" />
         </button>
 
-        <div className="flex flex-col items-center gap-1.5 mt-1">
+        <button
+          type="button"
+          onClick={() =>
+            document.getElementById('manifesto-section')?.scrollIntoView({ behavior: 'smooth' })
+          }
+          className="flex flex-col items-center gap-1.5 mt-1 cursor-pointer hover:opacity-80 transition-opacity"
+        >
           <span className="text-[9px] tracking-[0.22em] uppercase text-white/90 font-semibold">
             SCROLL DOWN
           </span>
           <div className="w-7 h-[1.5px] bg-white/80 rounded-full animate-scroll-line" />
-        </div>
+        </button>
       </div>
     </section>
   );

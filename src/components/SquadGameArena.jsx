@@ -80,6 +80,9 @@ export default function SquadGameArena({
         if (Array.isArray(parsed.players) && parsed.players.length > 0) {
           setPlayers(parsed.players);
         }
+        requestAnimationFrame(() => {
+          document.getElementById('game-arena-section')?.scrollIntoView({ behavior: 'smooth' });
+        });
       } else {
         fetchSquadChallengeRemote(challengeId).then((remote) => {
           if (!remote) return;
