@@ -54,14 +54,13 @@ const DEFAULT_PLAYERS = [
   { id: 'p4', name: 'Kabir', status: 'fraidy-cat', role: 'Sat This Out', redeemed: false },
 ];
 
-const encodeChallengePayload = (obj) => {
-  const json = JSON.stringify(obj);
-  return btoa(unescape(encodeURIComponent(json)));
-};
-
-const decodeChallengePayload = (str) => {
-  const json = decodeURIComponent(escape(atob(str)));
-  return JSON.parse(json);
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const generateGroupCode = () => {
+  let code = '';
+  for (let i = 0; i < 6; i += 1) {
+    code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+  }
+  return code;
 };
 
 export default function SquadGameArena({
@@ -73,18 +72,19 @@ export default function SquadGameArena({
 }) {
   const [challengeId, setChallengeId] = useState(() => {
     try {
-      const urlGroup = new URLSearchParams(window.location.search).get('group');
-      if (urlGroup) {
-        localStorage.setItem('squadbet_challenge_id_v1', urlGroup);
-        return urlGroup;
+      const urlCode = new URLSearchParams(window.location.search).get('code');
+      if (urlCode) {
+        const clean = urlCode.trim().toUpperCase();
+        localStorage.setItem('squadbet_challenge_id_v1', clean);
+        return clean;
       }
       const existing = localStorage.getItem('squadbet_challenge_id_v1');
       if (existing) return existing;
-      const created = `sq_${Date.now().toString(36)}`;
+      const created = generateGroupCode();
       localStorage.setItem('squadbet_challenge_id_v1', created);
       return created;
     } catch {
-      return `sq_${Date.now().toString(36)}`;
+      return generateGroupCode();
     }
   });
   const [squadName, setSquadName] = useState('Hostel 4 Gang');
@@ -93,11 +93,15 @@ export default function SquadGameArena({
   const [showCreateGroup, setShowCreateGroup] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
   const [captainName, setCaptainName] = useState('');
-  const [invitedMode, setInvitedMode] = useState(false);
+  const [showJoinCode, setShowJoinCode] = useState(false);
+  const [joinCodeInput, setJoinCodeInput] = useState('');
   const [joinName, setJoinName] = useState('');
+  const [joinError, setJoinError] = useState('');
+  const [joinSuccess, setJoinSuccess] = useState('');
+  const [joinLoading, setJoinLoading] = useState(false);
   const [syncStatus, setSyncStatus] = useState('');
   const [showPovModal, setShowPovModal] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
   const [selectedLedgeId, setSelectedLedgeId] = useState('p2');
   const [dominoTriggered, setDominoTriggered] = useState(false);
   const [screamBet, setScreamBet] = useState('Aman');
@@ -128,34 +132,12 @@ export default function SquadGameArena({
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      const groupParam = params.get('group');
-      const hash = window.location.hash;
-      let targetId = groupParam || challengeId;
+      const codeParam = params.get('code');
+      const targetId = codeParam ? codeParam.trim().toUpperCase() : challengeId;
 
-      if (hash && hash.startsWith('#challenge=')) {
-        const raw = decodeURIComponent(hash.replace('#challenge=', ''));
-        const parsed = decodeChallengePayload(raw);
-        if (parsed.id) {
-          targetId = parsed.id;
-          setChallengeId(parsed.id);
-          try {
-            localStorage.setItem('squadbet_challenge_id_v1', parsed.id);
-          } catch {
-            // ignore storage errors
-          }
-        }
-        if (parsed.squadName) setSquadName(parsed.squadName);
-        if (parsed.missionId) onSelectMissionId(parsed.missionId);
-        if (Array.isArray(parsed.players) && parsed.players.length > 0) {
-          setPlayers(parsed.players);
-          setSelectedLedgeId(parsed.players[0].id);
-        }
-        setInvitedMode(true);
-        requestAnimationFrame(() => {
-          document.getElementById('game-arena-section')?.scrollIntoView({ behavior: 'smooth' });
-        });
-      } else if (groupParam) {
-        setInvitedMode(true);
+      if (codeParam) {
+        setJoinCodeInput(targetId);
+        setShowJoinCode(true);
         requestAnimationFrame(() => {
           document.getElementById('game-arena-section')?.scrollIntoView({ behavior: 'smooth' });
         });
@@ -173,7 +155,7 @@ export default function SquadGameArena({
         if (remote.roastVotes) setRoastVotes(remote.roastVotes);
       });
     } catch {
-      // Ignore malformed hash or query params
+      // Ignore malformed query params
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -217,53 +199,38 @@ export default function SquadGameArena({
     return `${h}:${m}:${s}`;
   };
 
-  const buildShareUrl = () => {
-    const payload = { id: challengeId, squadName, missionId: mission.id, players };
-    const encoded = encodeChallengePayload(payload);
-    return `${window.location.origin}${window.location.pathname}?group=${encodeURIComponent(
-      challengeId
-    )}#challenge=${encodeURIComponent(encoded)}`;
-  };
-
-  const handleCreateNewGroup = (e) => {
+  const handleCreateNewGroup = async (e) => {
     e.preventDefault();
     const grp = newGroupName.trim() || 'My Adventure Squad';
     const cap = captainName.trim() || 'You (Captain)';
-    const nextId = `grp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    const nextCode = generateGroupCode();
     const capId = `p-cap-${Date.now().toString(36)}`;
     const freshPlayers = [
       { id: capId, name: cap, status: 'locked', role: 'Group Captain', redeemed: false },
     ];
     try {
-      localStorage.setItem('squadbet_challenge_id_v1', nextId);
-      const encoded = encodeChallengePayload({
-        id: nextId,
-        squadName: grp,
-        missionId: mission.id,
-        players: freshPlayers,
-      });
-      window.history.replaceState(
-        null,
-        '',
-        `?group=${encodeURIComponent(nextId)}#challenge=${encodeURIComponent(encoded)}`
-      );
+      localStorage.setItem('squadbet_challenge_id_v1', nextCode);
+      window.history.replaceState(null, '', `?code=${encodeURIComponent(nextCode)}`);
     } catch {
       // ignore history/storage errors
     }
-    setChallengeId(nextId);
+    setChallengeId(nextCode);
     setSquadName(grp);
     setPlayers(freshPlayers);
     setSelectedLedgeId(capId);
     setCompletedDares([]);
     setScreamBet(cap);
     setRoastVotes({ [capId]: 'sher' });
-    setInvitedMode(false);
+    setShowJoinCode(false);
     setShowCreateGroup(false);
     setNewGroupName('');
     setCaptainName('');
+    setJoinError('');
+    setJoinSuccess(`Group created! Share code: ${nextCode}`);
+    setTimeout(() => setJoinSuccess(''), 4000);
     onIncrementMetric('challengesCreated');
-    saveSquadChallengeRemote({
-      id: nextId,
+    await saveSquadChallengeRemote({
+      id: nextCode,
       squadName: grp,
       missionId: mission.id,
       players: freshPlayers,
@@ -273,29 +240,76 @@ export default function SquadGameArena({
     });
   };
 
-  const handleJoinInvitedGroup = (e) => {
+  const handleJoinByCode = async (e) => {
     e.preventDefault();
-    const trimmed = joinName.trim();
-    if (!trimmed) return;
-    const existing = players.find((p) => p.name.toLowerCase() === trimmed.toLowerCase());
-    if (existing) {
-      setSelectedLedgeId(existing.id);
-      setJoinName('');
-      setInvitedMode(false);
+    const code = joinCodeInput.trim().toUpperCase();
+    const memberName = joinName.trim();
+    setJoinError('');
+
+    if (code.length < 4) {
+      setJoinError('Enter a valid group code (e.g. K9M4X2).');
       return;
     }
-    const newMember = {
-      id: `p-${Date.now().toString(36)}`,
-      name: trimmed,
-      status: 'pending',
-      role: 'Joined via Link · At Risk',
-      redeemed: false,
-    };
-    setPlayers((prev) => [...prev, newMember]);
+    if (!memberName) {
+      setJoinError('Enter your name to join the group.');
+      return;
+    }
+
+    setJoinLoading(true);
+    const remote = await fetchSquadChallengeRemote(code);
+    setJoinLoading(false);
+
+    if (!remote) {
+      setJoinError(`No group found for code "${code}". Check the code and try again.`);
+      return;
+    }
+
+    const remotePlayers = Array.isArray(remote.players) ? remote.players : [];
+    const existing = remotePlayers.find(
+      (p) => p.name.toLowerCase() === memberName.toLowerCase()
+    );
+    const newMember =
+      existing || {
+        id: `p-${Date.now().toString(36)}`,
+        name: memberName,
+        status: 'pending',
+        role: 'Joined with Code · At Risk',
+        redeemed: false,
+      };
+    const updatedPlayers = existing ? remotePlayers : [...remotePlayers, newMember];
+
+    try {
+      localStorage.setItem('squadbet_challenge_id_v1', code);
+      window.history.replaceState(null, '', `?code=${encodeURIComponent(code)}`);
+    } catch {
+      // ignore
+    }
+
+    setChallengeId(code);
+    if (remote.squadName) setSquadName(remote.squadName);
+    if (remote.missionId) onSelectMissionId(remote.missionId);
+    setPlayers(updatedPlayers);
     setSelectedLedgeId(newMember.id);
+    if (remote.screamBet) setScreamBet(remote.screamBet);
+    if (Array.isArray(remote.completedDares)) setCompletedDares(remote.completedDares);
+    if (remote.roastVotes) setRoastVotes(remote.roastVotes);
+
+    setJoinCodeInput('');
     setJoinName('');
-    setInvitedMode(false);
+    setShowJoinCode(false);
+    setJoinSuccess(`Joined ${remote.squadName || 'Group'} (${code})!`);
+    setTimeout(() => setJoinSuccess(''), 3500);
     onIncrementMetric('challengesCreated');
+
+    await saveSquadChallengeRemote({
+      id: code,
+      squadName: remote.squadName || squadName,
+      missionId: remote.missionId || mission.id,
+      players: updatedPlayers,
+      screamBet: remote.screamBet || screamBet,
+      completedDares: remote.completedDares || completedDares,
+      roastVotes: remote.roastVotes || roastVotes,
+    });
   };
 
   const handleSyncGroup = async () => {
@@ -317,23 +331,21 @@ export default function SquadGameArena({
     setTimeout(() => setSyncStatus(''), 2000);
   };
 
-  const handleCopyShareLink = () => {
-    const url = buildShareUrl();
-    navigator.clipboard?.writeText(url);
-    setCopiedLink(true);
+  const handleCopyCode = () => {
+    navigator.clipboard?.writeText(challengeId);
+    setCopiedCode(true);
     onIncrementMetric('cardsShared');
-    setTimeout(() => setCopiedLink(false), 2200);
+    setTimeout(() => setCopiedCode(false), 2200);
   };
 
   const handleWhatsAppChallenge = () => {
-    const url = buildShareUrl();
     const pendingNames = players
       .filter((p) => p.status === 'pending' || p.status === 'domino')
       .map((p) => p.name)
       .join(', ');
-    const text = `🔥 ${squadName} pushed you onto the ${mission.title} Ledge!\nHold your nerve (Lock 10% = ₹${mission.lockPrice} or pick "If 2+ Go, I'm In") before you bail!\nStill on the edge: ${
+    const text = `🔥 ${squadName} pushed you onto the ${mission.title} Ledge!\nJoin on Bucketlistt using Group Code: *${challengeId}*\nStill on the edge: ${
       pendingNames || 'Everyone not locked yet!'
-    }\n${url}`;
+    }`;
     onIncrementMetric('cardsShared');
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   };
@@ -815,13 +827,19 @@ export default function SquadGameArena({
               <div>
                 <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-black/10">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-black/45 block">
                         SQUAD ROSTER
                       </span>
-                      <span className="text-[10px] font-mono text-black/35">
-                        #{challengeId.slice(0, 10)}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyCode}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#141416] text-white text-[10px] font-mono tracking-widest hover:bg-[#EA493A] transition-colors cursor-pointer"
+                        title="Click to copy Group Code"
+                      >
+                        CODE: {challengeId}
+                        {copiedCode ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
+                      </button>
                     </div>
                     <input
                       value={squadName}
@@ -829,7 +847,7 @@ export default function SquadGameArena({
                       className="text-2xl sm:text-3xl font-normal tracking-[-0.02em] bg-transparent border-b border-transparent hover:border-black/20 focus:border-[#141416] outline-none mt-1 w-64"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={handleSyncGroup}
@@ -841,7 +859,26 @@ export default function SquadGameArena({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowCreateGroup((v) => !v)}
+                      onClick={() => {
+                        setShowJoinCode((v) => !v);
+                        setShowCreateGroup(false);
+                        setJoinError('');
+                      }}
+                      className={`inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                        showJoinCode
+                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                          : 'bg-white text-[#141416] border-black/20 hover:border-emerald-600 hover:text-emerald-700'
+                      }`}
+                    >
+                      <UserPlus className="w-3 h-3" />
+                      {showJoinCode ? 'Close' : 'Join Code'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowCreateGroup((v) => !v);
+                        setShowJoinCode(false);
+                      }}
                       className={`inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer ${
                         showCreateGroup
                           ? 'bg-[#EA493A] border-[#EA493A] text-white'
@@ -859,6 +896,19 @@ export default function SquadGameArena({
                   </div>
                 </div>
 
+                {joinSuccess && (
+                  <div className="mt-4 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-medium flex items-center justify-between">
+                    <span>{joinSuccess}</span>
+                    <button
+                      type="button"
+                      onClick={handleCopyCode}
+                      className="text-[10px] font-semibold uppercase tracking-wider underline cursor-pointer"
+                    >
+                      {copiedCode ? 'Copied!' : 'Copy Code'}
+                    </button>
+                  </div>
+                )}
+
                 {/* Create New Group Panel */}
                 {showCreateGroup && (
                   <form
@@ -870,7 +920,7 @@ export default function SquadGameArena({
                         Start a Fresh Trip Group
                       </span>
                       <span className="text-[10px] text-black/50">
-                        Generates a live shareable group link
+                        Generates a 6-character Group Code
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -894,41 +944,53 @@ export default function SquadGameArena({
                       className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#EA493A] text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-[#141416] transition-colors cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      Create Group &amp; Get Share Link
+                      Create Group &amp; Get Code
                     </button>
                   </form>
                 )}
 
-                {/* Join Invited Group Banner */}
-                {invitedMode && (
+                {/* Join Group by Code Panel */}
+                {showJoinCode && (
                   <form
-                    onSubmit={handleJoinInvitedGroup}
-                    className="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 flex flex-col sm:flex-row sm:items-center gap-3"
+                    onSubmit={handleJoinByCode}
+                    className="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-3"
                   >
-                    <div className="flex-1">
-                      <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-emerald-700 block">
-                        You Were Invited to {squadName}
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-emerald-700">
+                        Join a Group with Code
                       </span>
-                      <p className="text-xs text-black/65 mt-0.5">
-                        Enter your name to put yourself on the ledge or select your card below.
-                      </p>
+                      <span className="text-[10px] text-emerald-800/70">
+                        Ask your group captain for the 6-character code
+                      </span>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="Group Code (e.g. K9M4X2)"
+                        value={joinCodeInput}
+                        onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
+                        maxLength={16}
+                        className="bg-white border border-black/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#141416] placeholder:text-black/40 placeholder:font-sans placeholder:tracking-normal outline-none focus:border-emerald-600"
+                      />
                       <input
                         type="text"
                         placeholder="Your name..."
                         value={joinName}
                         onChange={(e) => setJoinName(e.target.value)}
-                        className="w-36 sm:w-44 bg-white border border-black/15 rounded-full px-4 py-2 text-xs text-[#141416] placeholder:text-black/40 outline-none focus:border-emerald-600"
+                        className="bg-white border border-black/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#141416] placeholder:text-black/40 outline-none focus:border-emerald-600"
                       />
-                      <button
-                        type="submit"
-                        className="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-[11px] font-semibold tracking-wider uppercase px-4 py-2 rounded-full hover:bg-emerald-700 transition-colors cursor-pointer shrink-0"
-                      >
-                        <UserPlus className="w-3.5 h-3.5" />
-                        Join
-                      </button>
                     </div>
+                    {joinError && (
+                      <p className="text-xs text-[#C93325] font-medium">{joinError}</p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={joinLoading}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-emerald-700 transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" />
+                      {joinLoading ? 'Joining...' : 'Join Group'}
+                    </button>
                   </form>
                 )}
 
@@ -1042,11 +1104,11 @@ export default function SquadGameArena({
                   Send Fraidy-Cat Dare on WhatsApp
                 </button>
                 <button
-                  onClick={handleCopyShareLink}
+                  onClick={handleCopyCode}
                   className="py-3.5 px-6 rounded-full bg-[#EAE7E1] text-[#141416] font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-black/10 transition-colors cursor-pointer"
                 >
-                  {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copiedLink ? 'Link Copied' : 'Copy Squad Link'}
+                  {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedCode ? `Copied ${challengeId}` : `Copy Code (${challengeId})`}
                 </button>
               </div>
             </div>
