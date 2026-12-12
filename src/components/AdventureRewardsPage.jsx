@@ -58,7 +58,7 @@ function Reveal({ children, delay = 0, className = '' }) {
 
 const HOW_IT_WORKS_STEPS = [
   { step: '01', title: 'CREATE', desc: 'Film your real adventure.', icon: Camera },
-  { step: '02', title: 'SHARE', desc: 'Post publicly on IG or YouTube.', icon: Flame },
+  { step: '02', title: 'SHARE & TAG', desc: 'Post publicly & tag @bucketlistt.', icon: Flame },
   { step: '03', title: 'HIT 1M VIEWS', desc: 'Reach 1M+ genuine views.', icon: TrendingUp },
   { step: '04', title: 'GET REWARDED', desc: 'Unlock 1 free adventure + a surprise reward (1-yr validity).', icon: Award },
 ];
@@ -106,7 +106,7 @@ const VIEW_CATEGORY_TIERS = [
 ];
 
 const KEY_RULES = [
-  'Only original, public adventure videos filmed by you qualify.',
+  'Only original, public adventure videos that tag @bucketlistt qualify.',
   'Minimum 1,000,000 genuine views — bots or fake spikes are disqualified.',
   'Approved creators get 1 free adventure — redeemable anytime within 1 year (not guaranteed).',
 ];
@@ -464,6 +464,10 @@ export default function AdventureRewardsPage({ onBackHome }) {
               EASY SUBMISSION &amp; AUTHENTICITY CHECK
             </span>
             <h2 className="text-3xl font-normal tracking-[-0.03em]">Submit Your Adventure</h2>
+            <p className="text-xs text-black/60 mt-1">
+              Don&apos;t forget to tag <strong className="text-[#EA493A]">@bucketlistt</strong> in
+              your public reel or video before submitting!
+            </p>
 
             {submittedRecord && (
               <div className="mt-5 bg-[#141416] text-white rounded-2xl p-5 flex items-start gap-3">

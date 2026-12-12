@@ -158,8 +158,8 @@ export default function ReelGalleryRing({ onSubmitClick, onBackHome }) {
           Turn Your Adventures <span className="text-black/40">Into Rewards.</span>
         </h1>
         <p className="text-xs sm:text-sm text-black/65 mt-3 max-w-xl mx-auto leading-relaxed">
-          Hit <strong className="text-[#141416]">1M+ genuine views</strong> on your adventure reel,
-          pass our authenticity check, and unlock{' '}
+          Hit <strong className="text-[#141416]">1M+ genuine views</strong> on your adventure reel,{' '}
+          <strong className="text-[#EA493A]">tag @bucketlistt</strong>, and unlock{' '}
           <strong className="text-[#141416]">1 free Bucketlistt adventure + a Surprise Reward</strong>{' '}
           — redeem anytime within <strong className="text-[#141416]">1 year</strong>.
         </p>
@@ -246,8 +246,9 @@ export default function ReelGalleryRing({ onSubmitClick, onBackHome }) {
           Your Reel Could Be Featured Here Next
         </div>
         <p className="text-xs sm:text-sm text-black/65 leading-relaxed">
-          We spotlight the highest-viewed Bucketlistt creator reels right in this 3D ring. Hit{' '}
-          <strong className="text-[#141416]">1M+ genuine views</strong>, get verified, and unlock{' '}
+          We spotlight the highest-viewed creator reels right in this 3D ring.{' '}
+          <strong className="text-[#EA493A]">Don&apos;t forget to tag @bucketlistt</strong> when
+          you post — hit <strong className="text-[#141416]">1M+ genuine views</strong> to unlock{' '}
           <strong className="text-[#141416]">1 free adventure + a Surprise Bonus Reward</strong>{' '}
           redeemable anytime within <strong className="text-[#141416]">1 year</strong>.
         </p>
