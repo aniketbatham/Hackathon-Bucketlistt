@@ -54,6 +54,16 @@ const DEFAULT_PLAYERS = [
   { id: 'p4', name: 'Kabir', status: 'fraidy-cat', role: 'Sat This Out', redeemed: false },
 ];
 
+const encodeChallengePayload = (obj) => {
+  const json = JSON.stringify(obj);
+  return btoa(unescape(encodeURIComponent(json)));
+};
+
+const decodeChallengePayload = (str) => {
+  const json = decodeURIComponent(escape(atob(str)));
+  return JSON.parse(json);
+};
+
 export default function SquadGameArena({
   selectedMissionId,
   onSelectMissionId,
@@ -63,6 +73,11 @@ export default function SquadGameArena({
 }) {
   const [challengeId, setChallengeId] = useState(() => {
     try {
+      const urlGroup = new URLSearchParams(window.location.search).get('group');
+      if (urlGroup) {
+        localStorage.setItem('squadbet_challenge_id_v1', urlGroup);
+        return urlGroup;
+      }
       const existing = localStorage.getItem('squadbet_challenge_id_v1');
       if (existing) return existing;
       const created = `sq_${Date.now().toString(36)}`;
@@ -75,6 +90,12 @@ export default function SquadGameArena({
   const [squadName, setSquadName] = useState('Hostel 4 Gang');
   const [players, setPlayers] = useState(DEFAULT_PLAYERS);
   const [newFriendName, setNewFriendName] = useState('');
+  const [showCreateGroup, setShowCreateGroup] = useState(false);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [captainName, setCaptainName] = useState('');
+  const [invitedMode, setInvitedMode] = useState(false);
+  const [joinName, setJoinName] = useState('');
+  const [syncStatus, setSyncStatus] = useState('');
   const [showPovModal, setShowPovModal] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [selectedLedgeId, setSelectedLedgeId] = useState('p2');
@@ -106,36 +127,56 @@ export default function SquadGameArena({
 
   useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const groupParam = params.get('group');
       const hash = window.location.hash;
+      let targetId = groupParam || challengeId;
+
       if (hash && hash.startsWith('#challenge=')) {
         const raw = decodeURIComponent(hash.replace('#challenge=', ''));
-        const parsed = JSON.parse(atob(raw));
-        if (parsed.id) setChallengeId(parsed.id);
+        const parsed = decodeChallengePayload(raw);
+        if (parsed.id) {
+          targetId = parsed.id;
+          setChallengeId(parsed.id);
+          try {
+            localStorage.setItem('squadbet_challenge_id_v1', parsed.id);
+          } catch {
+            // ignore storage errors
+          }
+        }
         if (parsed.squadName) setSquadName(parsed.squadName);
         if (parsed.missionId) onSelectMissionId(parsed.missionId);
         if (Array.isArray(parsed.players) && parsed.players.length > 0) {
           setPlayers(parsed.players);
+          setSelectedLedgeId(parsed.players[0].id);
         }
+        setInvitedMode(true);
         requestAnimationFrame(() => {
           document.getElementById('game-arena-section')?.scrollIntoView({ behavior: 'smooth' });
         });
-      } else {
-        fetchSquadChallengeRemote(challengeId).then((remote) => {
-          if (!remote) return;
-          if (remote.squadName) setSquadName(remote.squadName);
-          if (remote.missionId) onSelectMissionId(remote.missionId);
-          if (Array.isArray(remote.players) && remote.players.length > 0) {
-            setPlayers(remote.players);
-          }
-          if (remote.screamBet) setScreamBet(remote.screamBet);
-          if (Array.isArray(remote.completedDares)) setCompletedDares(remote.completedDares);
-          if (remote.roastVotes) setRoastVotes(remote.roastVotes);
+      } else if (groupParam) {
+        setInvitedMode(true);
+        requestAnimationFrame(() => {
+          document.getElementById('game-arena-section')?.scrollIntoView({ behavior: 'smooth' });
         });
       }
+
+      fetchSquadChallengeRemote(targetId).then((remote) => {
+        if (!remote) return;
+        if (remote.squadName) setSquadName(remote.squadName);
+        if (remote.missionId) onSelectMissionId(remote.missionId);
+        if (Array.isArray(remote.players) && remote.players.length > 0) {
+          setPlayers(remote.players);
+        }
+        if (remote.screamBet) setScreamBet(remote.screamBet);
+        if (Array.isArray(remote.completedDares)) setCompletedDares(remote.completedDares);
+        if (remote.roastVotes) setRoastVotes(remote.roastVotes);
+      });
     } catch {
-      // Ignore malformed hash
+      // Ignore malformed hash or query params
     }
-  }, [onSelectMissionId, challengeId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     saveSquadChallengeRemote({
@@ -177,11 +218,103 @@ export default function SquadGameArena({
   };
 
   const buildShareUrl = () => {
-    const payload = { squadName, missionId: mission.id, players };
-    const encoded = btoa(JSON.stringify(payload));
-    return `${window.location.origin}${window.location.pathname}#challenge=${encodeURIComponent(
-      encoded
-    )}`;
+    const payload = { id: challengeId, squadName, missionId: mission.id, players };
+    const encoded = encodeChallengePayload(payload);
+    return `${window.location.origin}${window.location.pathname}?group=${encodeURIComponent(
+      challengeId
+    )}#challenge=${encodeURIComponent(encoded)}`;
+  };
+
+  const handleCreateNewGroup = (e) => {
+    e.preventDefault();
+    const grp = newGroupName.trim() || 'My Adventure Squad';
+    const cap = captainName.trim() || 'You (Captain)';
+    const nextId = `grp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    const capId = `p-cap-${Date.now().toString(36)}`;
+    const freshPlayers = [
+      { id: capId, name: cap, status: 'locked', role: 'Group Captain', redeemed: false },
+    ];
+    try {
+      localStorage.setItem('squadbet_challenge_id_v1', nextId);
+      const encoded = encodeChallengePayload({
+        id: nextId,
+        squadName: grp,
+        missionId: mission.id,
+        players: freshPlayers,
+      });
+      window.history.replaceState(
+        null,
+        '',
+        `?group=${encodeURIComponent(nextId)}#challenge=${encodeURIComponent(encoded)}`
+      );
+    } catch {
+      // ignore history/storage errors
+    }
+    setChallengeId(nextId);
+    setSquadName(grp);
+    setPlayers(freshPlayers);
+    setSelectedLedgeId(capId);
+    setCompletedDares([]);
+    setScreamBet(cap);
+    setRoastVotes({ [capId]: 'sher' });
+    setInvitedMode(false);
+    setShowCreateGroup(false);
+    setNewGroupName('');
+    setCaptainName('');
+    onIncrementMetric('challengesCreated');
+    saveSquadChallengeRemote({
+      id: nextId,
+      squadName: grp,
+      missionId: mission.id,
+      players: freshPlayers,
+      screamBet: cap,
+      completedDares: [],
+      roastVotes: { [capId]: 'sher' },
+    });
+  };
+
+  const handleJoinInvitedGroup = (e) => {
+    e.preventDefault();
+    const trimmed = joinName.trim();
+    if (!trimmed) return;
+    const existing = players.find((p) => p.name.toLowerCase() === trimmed.toLowerCase());
+    if (existing) {
+      setSelectedLedgeId(existing.id);
+      setJoinName('');
+      setInvitedMode(false);
+      return;
+    }
+    const newMember = {
+      id: `p-${Date.now().toString(36)}`,
+      name: trimmed,
+      status: 'pending',
+      role: 'Joined via Link · At Risk',
+      redeemed: false,
+    };
+    setPlayers((prev) => [...prev, newMember]);
+    setSelectedLedgeId(newMember.id);
+    setJoinName('');
+    setInvitedMode(false);
+    onIncrementMetric('challengesCreated');
+  };
+
+  const handleSyncGroup = async () => {
+    setSyncStatus('Syncing...');
+    const remote = await fetchSquadChallengeRemote(challengeId);
+    if (remote) {
+      if (remote.squadName) setSquadName(remote.squadName);
+      if (remote.missionId) onSelectMissionId(remote.missionId);
+      if (Array.isArray(remote.players) && remote.players.length > 0) {
+        setPlayers(remote.players);
+      }
+      if (remote.screamBet) setScreamBet(remote.screamBet);
+      if (Array.isArray(remote.completedDares)) setCompletedDares(remote.completedDares);
+      if (remote.roastVotes) setRoastVotes(remote.roastVotes);
+      setSyncStatus('Synced!');
+    } else {
+      setSyncStatus('Saved locally');
+    }
+    setTimeout(() => setSyncStatus(''), 2000);
   };
 
   const handleCopyShareLink = () => {
@@ -682,21 +815,122 @@ export default function SquadGameArena({
               <div>
                 <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-black/10">
                   <div>
-                    <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-black/45 block">
-                      SQUAD ROSTER
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-black/45 block">
+                        SQUAD ROSTER
+                      </span>
+                      <span className="text-[10px] font-mono text-black/35">
+                        #{challengeId.slice(0, 10)}
+                      </span>
+                    </div>
                     <input
                       value={squadName}
                       onChange={(e) => setSquadName(e.target.value)}
                       className="text-2xl sm:text-3xl font-normal tracking-[-0.02em] bg-transparent border-b border-transparent hover:border-black/20 focus:border-[#141416] outline-none mt-1 w-64"
                     />
                   </div>
-                  <div className="flex items-center gap-3 text-[11px] font-semibold tracking-wider uppercase">
-                    <span className="text-black/70">{lockedCount} Locked</span>
-                    <span className="text-black/20">/</span>
-                    <span className="text-[#EA493A]">{fraidyCatCount} Fraidy-Cat</span>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleSyncGroup}
+                      className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-3 py-1.5 rounded-full bg-black/5 border border-black/10 text-black/75 hover:bg-black/10 transition-colors cursor-pointer"
+                      title="Sync latest squad updates from cloud"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      {syncStatus || 'Sync'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowCreateGroup((v) => !v)}
+                      className={`inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                        showCreateGroup
+                          ? 'bg-[#EA493A] border-[#EA493A] text-white'
+                          : 'bg-[#141416] text-white border-[#141416] hover:bg-[#EA493A] hover:border-[#EA493A]'
+                      }`}
+                    >
+                      <Plus className="w-3 h-3" />
+                      {showCreateGroup ? 'Close' : 'New Group'}
+                    </button>
+                    <div className="flex items-center gap-2 text-[11px] font-semibold tracking-wider uppercase ml-1">
+                      <span className="text-black/70">{lockedCount} Locked</span>
+                      <span className="text-black/20">/</span>
+                      <span className="text-[#EA493A]">{fraidyCatCount} Fraidy-Cat</span>
+                    </div>
                   </div>
                 </div>
+
+                {/* Create New Group Panel */}
+                {showCreateGroup && (
+                  <form
+                    onSubmit={handleCreateNewGroup}
+                    className="mt-4 p-4 rounded-2xl bg-black/[0.03] border border-[#EA493A]/35 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#EA493A]">
+                        Start a Fresh Trip Group
+                      </span>
+                      <span className="text-[10px] text-black/50">
+                        Generates a live shareable group link
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="Group name (e.g. Goa Chaos 2026)"
+                        value={newGroupName}
+                        onChange={(e) => setNewGroupName(e.target.value)}
+                        className="bg-white border border-black/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#141416] placeholder:text-black/40 outline-none focus:border-[#EA493A]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Your name (Captain)"
+                        value={captainName}
+                        onChange={(e) => setCaptainName(e.target.value)}
+                        className="bg-white border border-black/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#141416] placeholder:text-black/40 outline-none focus:border-[#EA493A]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#EA493A] text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-[#141416] transition-colors cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Create Group &amp; Get Share Link
+                    </button>
+                  </form>
+                )}
+
+                {/* Join Invited Group Banner */}
+                {invitedMode && (
+                  <form
+                    onSubmit={handleJoinInvitedGroup}
+                    className="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 flex flex-col sm:flex-row sm:items-center gap-3"
+                  >
+                    <div className="flex-1">
+                      <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-emerald-700 block">
+                        You Were Invited to {squadName}
+                      </span>
+                      <p className="text-xs text-black/65 mt-0.5">
+                        Enter your name to put yourself on the ledge or select your card below.
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Your name..."
+                        value={joinName}
+                        onChange={(e) => setJoinName(e.target.value)}
+                        className="w-36 sm:w-44 bg-white border border-black/15 rounded-full px-4 py-2 text-xs text-[#141416] placeholder:text-black/40 outline-none focus:border-emerald-600"
+                      />
+                      <button
+                        type="submit"
+                        className="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-[11px] font-semibold tracking-wider uppercase px-4 py-2 rounded-full hover:bg-emerald-700 transition-colors cursor-pointer shrink-0"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        Join
+                      </button>
+                    </div>
+                  </form>
+                )}
 
                 {/* Add Friend Form */}
                 <form onSubmit={handleAddFriend} className="mt-5 flex gap-2">
