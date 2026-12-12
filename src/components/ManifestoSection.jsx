@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const STATEMENT_WORDS = (
-  'Most trips die in the group chat. Someone drops a reel, everyone replies "yesss", and two weeks later nobody has booked. Bucketlistt turns every adventure into a live Fraidy-Cat Game — lock your squad with 10%, survive the mission, and expose whoever chickens out.'
+  'Most trips die in the group chat. Someone drops a reel, everyone replies "yesss", and two weeks later nobody has booked. Bucketlistt turns every adventure into a live Fraidy-Cat Game — lock your squad, survive the mission, and playfully expose whoever sits it out.'
 ).split(' ');
 
 export default function ManifestoSection() {

@@ -74,84 +74,110 @@ export default function HeroSection({ onStartChallenge }) {
         }}
       />
 
-      {/* Subtle atmospheric scrim so white marquee, coral logo, and cards stay razor-sharp */}
+      {/* Subtle atmospheric scrim so white marquee, white logo, and cards meet WCAG contrast */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(180deg, rgba(16,24,34,0.22) 0%, rgba(16,24,34,0.08) 45%, rgba(16,24,34,0.34) 100%)',
+            'linear-gradient(180deg, rgba(14,22,32,0.42) 0%, rgba(14,22,32,0.16) 45%, rgba(14,22,32,0.46) 100%)',
         }}
       />
-      {/* Floating Parallax Card 1 (Top-Left, behind/around text — exact frame_001 placement) */}
+
+      {/* Glassmorphic Architectural Pattern Overlay */}
+      <div className="absolute inset-0 pointer-events-none z-10 overflow-hidden">
+        {/* Subtle frosted glass grid lines */}
+        <div
+          className="absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.16) 1px, transparent 1px)',
+            backgroundSize: '120px 120px',
+          }}
+        />
+        {/* Floating frosted glass geometric panels */}
+        <div className="hidden md:block absolute top-[18%] left-[26%] w-56 h-32 rounded-3xl bg-white/[0.06] backdrop-blur-md border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.12)] -rotate-6" />
+        <div className="hidden md:block absolute bottom-[22%] right-[24%] w-64 h-36 rounded-3xl bg-white/[0.07] backdrop-blur-md border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.12)] rotate-3" />
+        <div className="hidden lg:block absolute top-[54%] left-[44%] w-44 h-24 rounded-full bg-white/[0.05] backdrop-blur-sm border border-white/15" />
+      </div>
+
+      {/* Floating Parallax Card 1 (Glassmorphic frame) */}
       <div
-        className="absolute left-[4%] sm:left-[6%] top-[24%] sm:top-[22%] w-[125px] sm:w-[190px] md:w-[220px] aspect-[3/4] rounded-md overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.14)] z-10 animate-float-slow"
+        className="absolute left-[4%] sm:left-[6%] top-[24%] sm:top-[22%] w-[132px] sm:w-[198px] md:w-[228px] aspect-[3/4] rounded-2xl p-1.5 bg-white/15 backdrop-blur-xl border border-white/25 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] z-10 animate-float-slow"
         style={{ transform: `translate3d(0, ${-slowDrift}px, 0)` }}
       >
-        <img
-          src="/images/bungee.jpg"
-          alt="Rishikesh Bungee"
-          className="w-full h-full object-cover motion-bungee"
-        />
-        <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/55 backdrop-blur-sm px-2 py-0.5 rounded-full">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] animate-ping" />
-          <span className="text-[8px] font-bold tracking-wider uppercase text-white">LIVE</span>
-        </div>
-        <div className="absolute bottom-2 left-2 bg-white/90 backdrop-blur-sm text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full text-[#111111]">
-          83M BUNGEE
+        <div className="relative w-full h-full rounded-xl overflow-hidden">
+          <img
+            src="/images/bungee.jpg"
+            alt="Rishikesh Bungee"
+            className="w-full h-full object-cover motion-bungee"
+          />
+          <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/45 backdrop-blur-md border border-white/20 px-2 py-0.5 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] animate-ping" />
+            <span className="text-[8px] font-bold tracking-wider uppercase text-white">LIVE</span>
+          </div>
+          <div className="absolute bottom-2 left-2 bg-white/85 backdrop-blur-md text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full text-[#111111]">
+            83M BUNGEE
+          </div>
         </div>
       </div>
 
-      {/* Floating Parallax Card 2 (Bottom-Left) */}
+      {/* Floating Parallax Card 2 (Glassmorphic frame) */}
       <div
-        className="absolute left-[11%] sm:left-[14%] bottom-[12%] sm:bottom-[10%] w-[150px] sm:w-[230px] md:w-[260px] aspect-[4/3] rounded-md overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.16)] z-30 animate-float-delayed"
+        className="absolute left-[11%] sm:left-[14%] bottom-[12%] sm:bottom-[10%] w-[158px] sm:w-[238px] md:w-[268px] aspect-[4/3] rounded-2xl p-1.5 bg-white/15 backdrop-blur-xl border border-white/25 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] z-30 animate-float-delayed"
         style={{ transform: `translate3d(0, ${-fastDrift * 0.7}px, 0)` }}
       >
-        <img
-          src="/images/rafting.jpg"
-          alt="Ganga River Rafting"
-          className="w-full h-full object-cover motion-rafting"
-        />
-        <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/55 backdrop-blur-sm px-2 py-0.5 rounded-full">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] animate-ping" />
-          <span className="text-[8px] font-bold tracking-wider uppercase text-white">LIVE</span>
-        </div>
-        <div className="absolute bottom-2 left-2 bg-white/90 backdrop-blur-sm text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full text-[#111111]">
-          GANGA RAFTING
+        <div className="relative w-full h-full rounded-xl overflow-hidden">
+          <img
+            src="/images/rafting.jpg"
+            alt="Ganga River Rafting"
+            className="w-full h-full object-cover motion-rafting"
+          />
+          <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/45 backdrop-blur-md border border-white/20 px-2 py-0.5 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] animate-ping" />
+            <span className="text-[8px] font-bold tracking-wider uppercase text-white">LIVE</span>
+          </div>
+          <div className="absolute bottom-2 left-2 bg-white/85 backdrop-blur-md text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full text-[#111111]">
+            GANGA RAFTING
+          </div>
         </div>
       </div>
 
-      {/* Floating Parallax Card 3 (Right-Middle — overlapping giant white typography!) */}
+      {/* Floating Parallax Card 3 (Glassmorphic frame) */}
       <div
-        className="absolute right-[8%] sm:right-[14%] top-[44%] sm:top-[42%] w-[135px] sm:w-[210px] md:w-[240px] aspect-[4/4] rounded-md overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.18)] z-30 animate-float-slow"
+        className="absolute right-[8%] sm:right-[14%] top-[44%] sm:top-[42%] w-[142px] sm:w-[218px] md:w-[248px] aspect-[4/4] rounded-2xl p-1.5 bg-white/15 backdrop-blur-xl border border-white/25 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.24)] z-30 animate-float-slow"
         style={{ transform: `translate3d(0, ${-medDrift}px, 0)` }}
       >
-        <img
-          src="/images/paragliding.jpg"
-          alt="Bir Paragliding"
-          className="w-full h-full object-cover motion-paraglide"
-        />
-        <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/55 backdrop-blur-sm px-2 py-0.5 rounded-full">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] animate-ping" />
-          <span className="text-[8px] font-bold tracking-wider uppercase text-white">LIVE</span>
-        </div>
-        <div className="absolute bottom-2 left-2 bg-[#141416]/85 text-white text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full">
-          NO FRAIDY-CATS
+        <div className="relative w-full h-full rounded-xl overflow-hidden">
+          <img
+            src="/images/paragliding.jpg"
+            alt="Bir Paragliding"
+            className="w-full h-full object-cover motion-paraglide"
+          />
+          <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/45 backdrop-blur-md border border-white/20 px-2 py-0.5 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] animate-ping" />
+            <span className="text-[8px] font-bold tracking-wider uppercase text-white">LIVE</span>
+          </div>
+          <div className="absolute bottom-2 left-2 bg-[#141416]/75 backdrop-blur-md border border-white/20 text-white text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full">
+            NO FRAIDY-CATS
+          </div>
         </div>
       </div>
 
-      {/* Floating Parallax Card 4 (Top-Right — balanced larger size, zero overlap) */}
+      {/* Floating Parallax Card 4 (Glassmorphic frame) */}
       <div
-        className="hidden sm:block absolute right-[10%] sm:right-[14%] top-[8%] w-[220px] md:w-[270px] aspect-[4/3] rounded-md overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.15)] z-10 animate-float-delayed"
+        className="hidden sm:block absolute right-[10%] sm:right-[14%] top-[8%] w-[228px] md:w-[278px] aspect-[4/3] rounded-2xl p-1.5 bg-white/15 backdrop-blur-xl border border-white/25 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.2)] z-10 animate-float-delayed"
         style={{ transform: `translate3d(0, ${-slowDrift * 1.2}px, 0)` }}
       >
-        <img
-          src="/images/swing.jpg"
-          alt="Tehri Canyon Swing"
-          className="w-full h-full object-cover motion-swing"
-        />
-        <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/55 backdrop-blur-sm px-2 py-0.5 rounded-full">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] animate-ping" />
-          <span className="text-[8px] font-bold tracking-wider uppercase text-white">LIVE</span>
+        <div className="relative w-full h-full rounded-xl overflow-hidden">
+          <img
+            src="/images/swing.jpg"
+            alt="Tehri Canyon Swing"
+            className="w-full h-full object-cover motion-swing"
+          />
+          <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/45 backdrop-blur-md border border-white/20 px-2 py-0.5 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] animate-ping" />
+            <span className="text-[8px] font-bold tracking-wider uppercase text-white">LIVE</span>
+          </div>
         </div>
       </div>
 
@@ -190,9 +216,9 @@ export default function HeroSection({ onStartChallenge }) {
                           onMouseLeave={() => {
                             if (activeCharKey === key) setActiveCharKey(null);
                           }}
-                          className={`inline-block text-[18vw] sm:text-[13vw] md:text-[11.5vw] font-normal tracking-[-0.03em] leading-none transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer select-none hover:-translate-y-6 sm:hover:-translate-y-8 hover:scale-110 hover:text-[#EA493A] hover:drop-shadow-[0_14px_26px_rgba(234,73,58,0.55)] ${
+                          className={`inline-block text-[18vw] sm:text-[13vw] md:text-[11.5vw] font-normal tracking-[-0.03em] leading-none transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer select-none hover:-translate-y-6 sm:hover:-translate-y-8 hover:scale-110 hover:text-[#111111] hover:drop-shadow-[0_14px_26px_rgba(0,0,0,0.45)] ${
                             isActive
-                              ? 'text-[#EA493A] scale-[0.84] -translate-y-3 drop-shadow-[0_14px_24px_rgba(234,73,58,0.5)]'
+                              ? 'text-[#111111] scale-[0.84] -translate-y-3 drop-shadow-[0_14px_24px_rgba(0,0,0,0.4)]'
                               : 'text-white scale-100'
                           }`}
                         >

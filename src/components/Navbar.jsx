@@ -1,9 +1,21 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Flame, X } from 'lucide-react';
 import { BUCKETLISTT_BASE_URL } from '../data/missions';
 
 export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState('fraidy-cat');
+  const [overLightBg, setOverLightBg] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      // Hero is 105vh; once scrolled near/past hero, switch logo to dark charcoal for WCAG AAA contrast on white
+      setOverLightBg(window.scrollY > window.innerHeight * 0.88);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const scrollToSection = (id) => {
     setMenuOpen(false);
@@ -13,22 +25,37 @@ export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
     }
   };
 
+  const pillClass = (isActive) =>
+    `inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase px-4 py-2.5 rounded-full border shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA493A]/50 ${
+      isActive
+        ? 'bg-[#141416] text-white border-[#141416] hover:bg-[#EA493A] hover:border-[#EA493A]'
+        : 'bg-white/90 backdrop-blur-md text-[#141416] border-black/10 hover:bg-[#EA493A] hover:text-white hover:border-[#EA493A]'
+    }`;
+
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 px-5 sm:px-8 py-5 flex items-center justify-between pointer-events-none">
-        {/* Top-left Official Transparent Bucketlistt Wordmark (Parachute locked over 'i', just left of 'stt') */}
+        {/* Top-left Official Bucketlistt Wordmark (White over Hero, Charcoal over White sections for WCAG AAA) */}
         <button
           onClick={() => scrollToSection('hero-section')}
           aria-label="Bucketlistt Home"
-          className="pointer-events-auto flex items-center group cursor-pointer transition-transform hover:scale-105 active:scale-95 pt-2"
+          className="pointer-events-auto flex items-center group cursor-pointer transition-transform hover:scale-105 active:scale-95 pt-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded-lg"
         >
-          <span className="text-[30px] sm:text-[36px] font-normal tracking-[-0.04em] leading-none text-[#EA493A] inline-flex items-baseline select-none">
+          <span
+            className={`text-[30px] sm:text-[36px] font-normal tracking-[-0.04em] leading-none inline-flex items-baseline select-none transition-colors duration-300 ${
+              overLightBg
+                ? 'text-[#141416]'
+                : 'text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]'
+            }`}
+          >
             <span>bucketl</span>
             <span className="relative inline-block">
               i
               <svg
                 viewBox="0 0 28 20"
-                className="absolute -top-[10px] sm:-top-[12px] left-1/2 -translate-x-1/2 w-[18px] sm:w-[22px] h-auto text-[#EA493A] pointer-events-none"
+                className={`absolute -top-[10px] sm:-top-[12px] left-1/2 -translate-x-1/2 w-[18px] sm:w-[22px] h-auto pointer-events-none transition-colors duration-300 ${
+                  overLightBg ? 'text-[#D93829]' : 'text-white'
+                }`}
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
@@ -51,15 +78,21 @@ export default function Navbar({ metrics, onOpenGame, onTrackBucketlistt }) {
         {/* Top-right circular white floating menu pill (exact 1:1 KILN reference) */}
         <div className="pointer-events-auto flex items-center gap-2.5">
           <button
-            onClick={() => scrollToSection('strangers-trip-section')}
-            className="hidden md:inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-md text-[#111111] border border-black/10 text-[11px] font-semibold tracking-[0.08em] uppercase px-4 py-2.5 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:bg-[#111111] hover:text-white transition-colors cursor-pointer"
+            onClick={() => {
+              setActiveNav('strangers');
+              scrollToSection('strangers-trip-section');
+            }}
+            className={`hidden md:inline-flex ${pillClass(activeNav === 'strangers')}`}
           >
             Strangers Trip
           </button>
 
           <button
-            onClick={() => onOpenGame('level1')}
-            className="hidden sm:inline-flex items-center gap-1.5 bg-[#141416] text-white text-[11px] font-semibold tracking-[0.08em] uppercase px-4 py-2.5 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.14)] hover:bg-[#EA493A] transition-colors cursor-pointer"
+            onClick={() => {
+              setActiveNav('fraidy-cat');
+              onOpenGame('level1');
+            }}
+            className={`hidden sm:inline-flex ${pillClass(activeNav === 'fraidy-cat')}`}
           >
             <Flame className="w-3.5 h-3.5" />
             Play Fraidy-Cat

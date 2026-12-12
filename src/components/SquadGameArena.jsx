@@ -24,7 +24,7 @@ const DEFAULT_PLAYERS = [
   { id: 'p1', name: 'You (Captain)', status: 'locked', role: 'Mission Starter', redeemed: false },
   { id: 'p2', name: 'Aman', status: 'pending', role: 'At Risk of Fraidy-Cat', redeemed: false },
   { id: 'p3', name: 'Rohit', status: 'pending', role: 'At Risk of Fraidy-Cat', redeemed: false },
-  { id: 'p4', name: 'Kabir', status: 'fraidy-cat', role: 'Chickened Out', redeemed: false },
+  { id: 'p4', name: 'Kabir', status: 'fraidy-cat', role: 'Sat This Out', redeemed: false },
 ];
 
 export default function SquadGameArena({
@@ -184,7 +184,7 @@ export default function SquadGameArena({
         if (decision === 'locked') {
           return { ...p, status: 'locked', role: 'Locked In' };
         }
-        return { ...p, status: 'fraidy-cat', role: 'Chickened Out' };
+        return { ...p, status: 'fraidy-cat', role: 'Sat This Out' };
       })
     );
   };
@@ -235,11 +235,11 @@ export default function SquadGameArena({
         {/* KILN Studio Editorial Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-black/10">
           <div>
-            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#EA493A] block mb-3">
+            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C93325] block mb-3">
               THE FRAIDY-CAT GAME · ZERO SIGN-UP
             </span>
             <h2 className="text-4xl sm:text-6xl font-normal tracking-[-0.035em] leading-[1.02]">
-              Play <span className="text-black/40">Fraidy-Cat.</span>
+              Play <span className="text-black/65">Fraidy-Cat.</span>
             </h2>
           </div>
 
@@ -479,7 +479,7 @@ export default function SquadGameArena({
                             onClick={() => handlePlayerDecision(player.id, 'fraidy-cat')}
                             className="px-4 py-2 rounded-full bg-white border border-black/15 text-[10px] font-semibold tracking-wider uppercase text-black/70 hover:border-[#EA493A] hover:text-[#EA493A] transition-colors cursor-pointer"
                           >
-                            Chicken Out
+                            Sit This Out
                           </button>
                         )}
                       </div>
