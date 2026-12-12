@@ -135,14 +135,6 @@ export default function SquadGameArena({
   const [dominoTriggered, setDominoTriggered] = useState(false);
   const [flashCardIdx, setFlashCardIdx] = useState(0);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 640);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, []);
   const [screamBet, setScreamBet] = useState('Aman');
   const [completedDares, setCompletedDares] = useState([]);
   const [roastVotes, setRoastVotes] = useState({
@@ -522,31 +514,22 @@ export default function SquadGameArena({
   return (
     <section
       id="game-arena-section"
-      className="relative z-30 bg-[#0B0B10] text-white py-20 sm:py-28 px-5 sm:px-10 border-t border-white/10 overflow-hidden"
+      className="relative z-30 bg-[#FAF9F6] text-[#141416] py-20 sm:py-28 px-5 sm:px-10 border-t border-black/10"
     >
-      {/* Subtle Ambient Arena Glow */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 75% 45% at 50% 0%, rgba(234, 73, 58, 0.14) 0%, rgba(124, 58, 237, 0.08) 45%, transparent 75%)',
-        }}
-      />
-
-      <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Studio Dark Editorial Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-white/10">
+      <div className="max-w-6xl mx-auto">
+        {/* KILN Studio Editorial Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-black/10">
           <div>
-            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#EA493A] block mb-3">
-              THE FRAIDY-CAT ARENA · ZERO SIGN-UP
+            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C93325] block mb-3">
+              THE FRAIDY-CAT GAME · ZERO SIGN-UP
             </span>
             <h2 className="text-4xl sm:text-6xl font-normal tracking-[-0.035em] leading-[1.02]">
-              Play <span className="text-white/45">Fraidy-Cat.</span>
+              Play <span className="text-black/65">Fraidy-Cat.</span>
             </h2>
           </div>
 
-          {/* Dark Glass Level Switcher */}
-          <div className="inline-flex max-w-full overflow-x-auto no-scrollbar bg-white/5 border border-white/10 p-1 rounded-full self-start backdrop-blur-md">
+          {/* Minimal Studio Pill Switcher */}
+          <div className="inline-flex bg-[#EAE7E1] p-1 rounded-full self-start">
             {[
               { id: 'level1', label: '01 · Fraidy-Cat Dare' },
               { id: 'level2', label: '02 · Live Dares' },
@@ -555,10 +538,10 @@ export default function SquadGameArena({
               <button
                 key={tab.id}
                 onClick={() => onChangeTab(tab.id)}
-                className={`shrink-0 px-3.5 sm:px-5 py-2.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-[0.06em] uppercase transition-all cursor-pointer ${
+                className={`px-4 sm:px-5 py-2.5 rounded-full text-[11px] font-semibold tracking-[0.06em] uppercase transition-all cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-white text-[#111111] shadow-sm'
-                    : 'text-white/65 hover:text-white'
+                    ? 'bg-[#141416] text-white shadow-sm'
+                    : 'text-black/60 hover:text-[#141416]'
                 }`}
               >
                 {tab.label}
@@ -567,8 +550,8 @@ export default function SquadGameArena({
           </div>
         </div>
 
-        {/* Horizontal Mission Selector Strip */}
-        <div className="flex gap-3 overflow-x-auto py-6 border-b border-white/10 no-scrollbar">
+        {/* Minimal Horizontal Mission Selector Strip */}
+        <div className="flex gap-3 overflow-x-auto py-6 border-b border-black/10 no-scrollbar">
           {MISSIONS.map((m, i) => {
             const active = m.id === mission.id;
             return (
@@ -577,17 +560,17 @@ export default function SquadGameArena({
                 onClick={() => onSelectMissionId(m.id)}
                 className={`shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-full border transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#EA493A] text-white border-[#EA493A] shadow-[0_0_24px_rgba(234,73,58,0.35)]'
-                    : 'bg-white/5 text-white/85 border-white/10 hover:border-white/35'
+                    ? 'bg-[#141416] text-white border-[#141416]'
+                    : 'bg-white text-[#141416] border-black/12 hover:border-black/40'
                 }`}
               >
-                <span className="text-[10px] font-mono opacity-60">0{i + 1}</span>
+                <span className="text-[10px] font-mono opacity-50">0{i + 1}</span>
                 <span className="text-[11px] font-semibold tracking-[0.06em] uppercase">
                   {m.shortLabel}
                 </span>
                 <span
                   className={`text-[10px] font-semibold ${
-                    active ? 'text-white/90' : 'text-white/45'
+                    active ? 'text-[#EA493A]' : 'text-black/45'
                   }`}
                 >
                   {m.city}
@@ -598,12 +581,12 @@ export default function SquadGameArena({
         </div>
 
         {/* ===================================================== */}
-        {/* LEVEL 1: THE 10% LEDGE — 3D TREK CARDS & FLASH CARDS  */}
+        {/* LEVEL 1: THE 10% LEDGE — MULTIPLAYER NERVE GAME       */}
         {/* ===================================================== */}
         {activeTab === 'level1' && (
           <div className="pt-8 space-y-8">
-            {/* Visual Cliff / Jump Platform Ledge Stage */}
-            <div className="rounded-3xl overflow-hidden border border-white/12 bg-[#12121A] text-white shadow-[0_24px_70px_rgba(0,0,0,0.45)]">
+            {/* Visual Cliff / Jump Platform Ledge */}
+            <div className="rounded-3xl overflow-hidden border border-black/10 bg-[#141416] text-white shadow-[0_20px_60px_rgba(0,0,0,0.16)]">
               {/* Top Bar */}
               <div className="px-5 sm:px-7 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -634,28 +617,29 @@ export default function SquadGameArena({
               {dominoTriggered && (
                 <div className="bg-[#10B981] text-[#111111] px-5 py-2.5 text-xs font-bold tracking-wide flex items-center justify-center gap-2 animate-pulse">
                   <Zap className="w-4 h-4 fill-current" />
-                  GROUP PACT TRIGGERED! Conditional friends just flipped to LOCKED IN together!
+                  DOMINO EFFECT TRIGGERED! Conditional friends just flipped to LOCKED IN together!
                 </div>
               )}
 
-              {/* Visual Gorge + Fanned 3D Cards + Bridge Platform */}
-              <div className="relative px-4 sm:px-8 pt-7 pb-7 overflow-hidden">
+              {/* Visual Gorge + Bridge Platform */}
+              <div className="relative px-4 sm:px-8 pt-8 pb-6 overflow-hidden">
                 <img
                   src={mission.image}
                   alt={mission.title}
-                  className="absolute inset-0 w-full h-full object-cover opacity-20 scale-105"
+                  className="absolute inset-0 w-full h-full object-cover opacity-25 scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-b from-[#12121A]/80 via-[#12121A]/60 to-[#12121A]" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#141416]/75 via-[#141416]/55 to-[#141416]" />
 
                 {/* Height / Drop Callout */}
-                <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-white/55 mb-4">
+                <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-white/60 mb-6">
                   <span>← SAFE GROUND</span>
                   <span className="text-[#FBBF24] font-bold">{mission.thrillStat}</span>
                   <span>THE EDGE →</span>
                 </div>
 
-                {/* 3D Fanned Trek-Cards Carousel */}
-                <div className="relative z-10 flex flex-col items-center pt-1 pb-4">
+                {/* 3D Fanned Trek-Cards Carousel Standing on the Ledge */}
+                <div className="relative z-10 flex flex-col items-center pt-2 pb-4">
+                  {/* Floating XP & Location Pills (trek.cards style) */}
                   <div className="w-full max-w-xl flex flex-wrap items-center justify-between gap-2 mb-3 px-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-3 py-1 text-[10px] font-semibold text-white/85">
                       Challenged in <strong className="text-[#FBBF24]">{squadName}</strong>
@@ -666,7 +650,7 @@ export default function SquadGameArena({
                   </div>
 
                   {/* Fanned 3D Card Stage */}
-                  <div className="relative w-full max-w-2xl h-[275px] sm:h-[310px] flex items-center justify-center overflow-hidden">
+                  <div className="relative w-full max-w-2xl h-[290px] sm:h-[310px] flex items-center justify-center">
                     {players.map((p, idx) => {
                       const activeIdx = Math.max(
                         0,
@@ -706,12 +690,11 @@ export default function SquadGameArena({
 
                       const emblem = isLocked ? '🔥' : isDomino ? '🃏' : isBailed ? '🐔' : '⚡';
 
-                      const translateX = offset * (isMobile ? 76 : 125);
-                      const rotateDeg = offset * (isMobile ? 6 : 8);
-                      const scale = isSelected ? (isMobile ? 1 : 1.04) : Math.max(0.76, 0.9 - Math.abs(offset) * 0.08);
+                      const translateX = offset * 125;
+                      const rotateDeg = offset * 8;
+                      const scale = isSelected ? 1.04 : Math.max(0.78, 0.9 - Math.abs(offset) * 0.08);
                       const zIndex = 30 - Math.abs(offset) * 10;
-                      const maxVisibleOffset = isMobile ? 1 : 2;
-                      const opacity = Math.abs(offset) > maxVisibleOffset ? 0 : isSelected ? 1 : 0.88;
+                      const opacity = Math.abs(offset) > 2 ? 0 : isSelected ? 1 : 0.88;
 
                       return (
                         <button
@@ -732,6 +715,7 @@ export default function SquadGameArena({
                             isSelected ? 'ring-2 ring-white/80' : 'hover:brightness-110'
                           }`}
                         >
+                          {/* Top Card Header */}
                           <div className="flex items-center justify-between gap-1 mb-2">
                             <span className="text-xs font-extrabold uppercase tracking-wider truncate">
                               {p.name.split(' ')[0]}
@@ -749,6 +733,7 @@ export default function SquadGameArena({
                             </span>
                           </div>
 
+                          {/* Character Emblem Box */}
                           <div className="relative h-24 rounded-xl overflow-hidden bg-black/35 border border-white/15 flex items-center justify-center mb-2.5">
                             <img
                               src={mission.image}
@@ -760,6 +745,7 @@ export default function SquadGameArena({
                             </span>
                           </div>
 
+                          {/* 2x2 Stats Grid */}
                           <div className="grid grid-cols-2 gap-1.5 text-[10px]">
                             <div className="rounded-lg bg-black/30 px-2 py-1 flex items-center justify-between">
                               <span className="text-white/70">⚡ Nerve</span>
@@ -779,6 +765,7 @@ export default function SquadGameArena({
                             </div>
                           </div>
 
+                          {/* Bottom Card Footer */}
                           <div className="mt-2 flex items-center justify-between text-[8px] font-mono uppercase tracking-widest text-white/55">
                             <span>SQUAD CARD</span>
                             <span>1/1</span>
@@ -835,32 +822,32 @@ export default function SquadGameArena({
                     {!isCardFlipped ? (
                       <div
                         onClick={() => setIsCardFlipped(true)}
-                        className="rounded-2xl bg-white/[0.06] backdrop-blur-md text-white border border-white/15 p-5 sm:p-6 shadow-[0_14px_40px_rgba(0,0,0,0.45)] cursor-pointer transition-all duration-200 hover:border-white/30"
+                        className="rounded-2xl bg-[#FAF9F6] text-[#141416] border-2 border-white/20 p-5 sm:p-6 shadow-[0_14px_40px_rgba(0,0,0,0.35)] cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                          <span className="inline-flex items-center gap-1.5 bg-[#EA493A] text-white text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full">
+                          <span className="inline-flex items-center gap-1.5 bg-[#141416] text-white text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full">
                             🃏 {NERVE_FLASH_CARDS[flashCardIdx].tag}
                           </span>
-                          <span className="text-[11px] font-semibold text-white/65">
-                            For: <strong className="text-[#FBBF24]">{selectedLedgePlayer.name}</strong>
+                          <span className="text-[11px] font-semibold text-black/55">
+                            For: <strong className="text-[#EA493A]">{selectedLedgePlayer.name}</strong>
                           </span>
                         </div>
 
-                        <h4 className="text-lg sm:text-xl font-semibold tracking-tight text-white">
+                        <h4 className="text-lg sm:text-xl font-semibold tracking-tight text-[#141416]">
                           {NERVE_FLASH_CARDS[flashCardIdx].title}
                         </h4>
-                        <p className="text-xs sm:text-sm text-white/75 mt-1.5 leading-relaxed">
+                        <p className="text-xs sm:text-sm text-black/70 mt-1.5 leading-relaxed">
                           &ldquo;{NERVE_FLASH_CARDS[flashCardIdx].prompt}&rdquo;
                         </p>
 
                         <div
-                          className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3"
+                          className="mt-4 pt-3 border-t border-black/10 flex flex-wrap items-center justify-between gap-3"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <button
                             type="button"
                             onClick={() => setIsCardFlipped(true)}
-                            className="inline-flex items-center gap-1.5 bg-white text-[#111111] text-[11px] font-bold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-[#EA493A] hover:text-white transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 bg-[#EA493A] text-white text-[11px] font-bold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-[#141416] transition-colors cursor-pointer"
                           >
                             Flip Card &amp; Decide ↻
                           </button>
@@ -869,14 +856,14 @@ export default function SquadGameArena({
                             onClick={() =>
                               setFlashCardIdx((prev) => (prev + 1) % NERVE_FLASH_CARDS.length)
                             }
-                            className="text-[11px] font-semibold tracking-wider uppercase text-white/60 hover:text-white cursor-pointer"
+                            className="text-[11px] font-semibold tracking-wider uppercase text-black/60 hover:text-[#141416] cursor-pointer"
                           >
                             Next Flash Card →
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded-2xl bg-black/55 backdrop-blur-md border border-[#FBBF24]/40 p-5 sm:p-6 space-y-4">
+                      <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <div className="text-[10px] font-mono uppercase tracking-widest text-[#FBBF24]">
@@ -948,331 +935,328 @@ export default function SquadGameArena({
               </div>
             </div>
 
-            {/* 2-Column Dark Glass Command Deck */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              {/* Left Column: Dark Mission Briefing Card */}
-              <div className="lg:col-span-5 flex flex-col justify-between bg-[#14141D] rounded-2xl overflow-hidden border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
-                <div>
-                  <div className="relative aspect-[4/3] w-full overflow-hidden">
-                    <img
-                      src={mission.image}
-                      alt={mission.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#14141D] via-transparent to-transparent" />
-                    <div className="absolute top-4 left-4 bg-black/75 backdrop-blur-md text-white px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase border border-white/15">
-                      {mission.city}
-                    </div>
-                    <div className="absolute top-4 right-4 bg-black/75 backdrop-blur-md text-white px-3 py-1 rounded-full text-[10px] font-mono flex items-center gap-1.5 border border-white/15">
-                      <Clock className="w-3 h-3 text-[#EA493A]" />
-                      {formatTimer(secondsLeft)}
-                    </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            {/* Left Column: Editorial Mission Card */}
+            <div className="lg:col-span-5 flex flex-col justify-between bg-white rounded-2xl overflow-hidden border border-black/8 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+              <div>
+                <div className="relative aspect-[4/3] w-full overflow-hidden">
+                  <img
+                    src={mission.image}
+                    alt={mission.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase">
+                    {mission.city}
                   </div>
-
-                  <div className="p-6 sm:p-7">
-                    <h3 className="text-2xl font-normal tracking-[-0.02em] text-white">
-                      {mission.title}
-                    </h3>
-                    <p className="text-xs text-white/55 mt-1">{mission.thrillStat}</p>
-
-                    <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between gap-4">
-                      <div>
-                        <div className="text-[10px] uppercase tracking-[0.16em] text-white/45 font-semibold">
-                          THRILL LEVEL
-                        </div>
-                        <div className="text-2xl font-normal tracking-tight mt-0.5 text-white">
-                          {mission.difficulty}
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setShowPovModal(true)}
-                        className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-white px-4 py-2 rounded-full text-[11px] font-semibold tracking-wider uppercase hover:bg-white hover:text-[#111111] transition-colors cursor-pointer"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        POV &amp; Safety
-                      </button>
-                    </div>
-
-                    <div className="mt-6 pt-5 border-t border-white/10">
-                      <div className="text-[10px] uppercase tracking-[0.16em] text-white/45 font-semibold mb-2.5">
-                        PRE-TRIP BET · WHO SCREAMS FIRST?
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {players.map((p) => (
-                          <button
-                            key={p.id}
-                            onClick={() => setScreamBet(p.name)}
-                            className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-                              screamBet === p.name
-                                ? 'bg-[#EA493A] text-white'
-                                : 'bg-white/5 border border-white/10 text-white/75 hover:border-white/30'
-                            }`}
-                          >
-                            {p.name}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                  <div className="absolute top-4 right-4 bg-[#141416]/85 text-white px-3 py-1 rounded-full text-[10px] font-mono flex items-center gap-1.5">
+                    <Clock className="w-3 h-3 text-[#EA493A]" />
+                    {formatTimer(secondsLeft)}
                   </div>
                 </div>
 
-                <div className="p-6 sm:p-7 pt-0">
-                  <button
-                    onClick={handleBookBucketlistt}
-                    className="w-full py-4 rounded-full bg-[#EA493A] text-white font-semibold text-[11px] tracking-[0.12em] uppercase flex items-center justify-center gap-2 hover:bg-white hover:text-[#111111] transition-colors cursor-pointer shadow-[0_8px_28px_rgba(234,73,58,0.35)]"
-                  >
-                    Book {lockedCount} Squad Slots on Bucketlistt
-                    <ArrowUpRight className="w-4 h-4" />
-                  </button>
-                  <p className="text-[10px] text-center text-white/45 mt-2.5 tracking-wide">
-                    {lockedCount} locked · {pendingCount} pending · Opens bucketlistt.com
-                  </p>
+                <div className="p-6 sm:p-7">
+                  <h3 className="text-2xl font-normal tracking-[-0.02em]">{mission.title}</h3>
+                  <p className="text-xs text-black/55 mt-1">{mission.thrillStat}</p>
+
+                  {/* Mission Level & POV */}
+                  <div className="mt-6 pt-5 border-t border-black/10 flex items-center justify-between gap-4">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-[0.16em] text-black/45 font-semibold">
+                        THRILL LEVEL
+                      </div>
+                      <div className="text-2xl font-normal tracking-tight mt-0.5">
+                        {mission.difficulty}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setShowPovModal(true)}
+                      className="inline-flex items-center gap-1.5 bg-[#FAF9F6] border border-black/15 px-4 py-2 rounded-full text-[11px] font-semibold tracking-wider uppercase hover:bg-[#141416] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      POV & Safety
+                    </button>
+                  </div>
+
+                  {/* Pre-Trip Bet */}
+                  <div className="mt-6 pt-5 border-t border-black/10">
+                    <div className="text-[10px] uppercase tracking-[0.16em] text-black/45 font-semibold mb-2.5">
+                      PRE-TRIP BET · WHO SCREAMS FIRST?
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {players.map((p) => (
+                        <button
+                          key={p.id}
+                          onClick={() => setScreamBet(p.name)}
+                          className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                            screamBet === p.name
+                              ? 'bg-[#141416] text-white'
+                              : 'bg-[#FAF9F6] border border-black/10 text-black/70 hover:border-black/30'
+                          }`}
+                        >
+                          {p.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Right Column: Dark Glass Squad Roster */}
-              <div className="lg:col-span-7 bg-[#14141D] rounded-2xl border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
-                <div>
-                  <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-white/10">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-white/45 block">
-                          SQUAD ROSTER
-                        </span>
-                        <span className="text-[10px] font-mono text-white/30">
-                          #{challengeId.slice(0, 10)}
-                        </span>
-                      </div>
-                      <input
-                        value={squadName}
-                        onChange={(e) => setSquadName(e.target.value)}
-                        className="text-2xl sm:text-3xl font-normal tracking-[-0.02em] text-white bg-transparent border-b border-transparent hover:border-white/25 focus:border-[#EA493A] outline-none mt-1 w-full sm:w-64"
-                      />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={handleSyncGroup}
-                        className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-white/75 hover:bg-white/10 transition-colors cursor-pointer"
-                        title="Sync latest squad updates from cloud"
-                      >
-                        <RefreshCw className="w-3 h-3" />
-                        {syncStatus || 'Sync'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowCreateGroup((v) => !v)}
-                        className={`inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer ${
-                          showCreateGroup
-                            ? 'bg-[#EA493A] border-[#EA493A] text-white'
-                            : 'bg-white text-[#111111] border-white hover:bg-[#EA493A] hover:border-[#EA493A] hover:text-white'
-                        }`}
-                      >
-                        <Plus className="w-3 h-3" />
-                        {showCreateGroup ? 'Close' : 'New Group'}
-                      </button>
-                      <div className="flex items-center gap-2 text-[11px] font-semibold tracking-wider uppercase ml-1">
-                        <span className="text-[#34D399]">{lockedCount} Locked</span>
-                        <span className="text-white/20">/</span>
-                        <span className="text-[#EA493A]">{fraidyCatCount} Fraidy-Cat</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Create New Group Panel */}
-                  {showCreateGroup && (
-                    <form
-                      onSubmit={handleCreateNewGroup}
-                      className="mt-4 p-4 rounded-2xl bg-white/[0.04] border border-[#EA493A]/40 space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#EA493A]">
-                          Start a Fresh Trip Group
-                        </span>
-                        <span className="text-[10px] text-white/45">
-                          Generates a live shareable group link
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <input
-                          type="text"
-                          placeholder="Group name (e.g. Goa Chaos 2026)"
-                          value={newGroupName}
-                          onChange={(e) => setNewGroupName(e.target.value)}
-                          className="bg-black/40 border border-white/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-white/40 outline-none focus:border-[#EA493A]"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Your name (Captain)"
-                          value={captainName}
-                          onChange={(e) => setCaptainName(e.target.value)}
-                          className="bg-black/40 border border-white/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-white/40 outline-none focus:border-[#EA493A]"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#EA493A] text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-[#d83e30] transition-colors cursor-pointer"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        Create Group &amp; Get Share Link
-                      </button>
-                    </form>
-                  )}
-
-                  {/* Join Invited Group Banner */}
-                  {invitedMode && (
-                    <form
-                      onSubmit={handleJoinInvitedGroup}
-                      className="mt-4 p-4 rounded-2xl bg-[#10B981]/10 border border-[#10B981]/40 flex flex-col sm:flex-row sm:items-center gap-3"
-                    >
-                      <div className="flex-1">
-                        <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-[#34D399] block">
-                          You Were Invited to {squadName}
-                        </span>
-                        <p className="text-xs text-white/70 mt-0.5">
-                          Enter your name to put yourself on the ledge or select your card below.
-                        </p>
-                      </div>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          placeholder="Your name..."
-                          value={joinName}
-                          onChange={(e) => setJoinName(e.target.value)}
-                          className="w-36 sm:w-44 bg-black/40 border border-white/20 rounded-full px-4 py-2 text-xs text-white placeholder:text-white/40 outline-none focus:border-[#34D399]"
-                        />
-                        <button
-                          type="submit"
-                          className="inline-flex items-center gap-1.5 bg-[#10B981] text-[#111111] text-[11px] font-semibold tracking-wider uppercase px-4 py-2 rounded-full hover:bg-[#34D399] transition-colors cursor-pointer shrink-0"
-                        >
-                          <UserPlus className="w-3.5 h-3.5" />
-                          Join
-                        </button>
-                      </div>
-                    </form>
-                  )}
-
-                  {/* Add Friend Form */}
-                  <form onSubmit={handleAddFriend} className="mt-5 flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Tag a friend (e.g. Siddharth) — starts at Fraidy-Cat risk..."
-                      value={newFriendName}
-                      onChange={(e) => setNewFriendName(e.target.value)}
-                      className="flex-1 bg-white/5 border border-white/15 rounded-full px-5 py-3 text-xs sm:text-sm text-white placeholder:text-white/40 outline-none focus:border-white/40"
-                    />
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-1.5 bg-white text-[#111111] text-[11px] font-semibold tracking-wider uppercase px-5 py-3 rounded-full hover:bg-[#EA493A] hover:text-white transition-colors cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      Challenge
-                    </button>
-                  </form>
-
-                  {/* Roster Rows */}
-                  <div className="mt-6 divide-y divide-white/10 border-t border-b border-white/10">
-                    {players.map((player) => (
-                      <div
-                        key={player.id}
-                        className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      >
-                        <div className="flex items-center gap-3.5">
-                          <div
-                            className={`w-9 h-9 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 ${
-                              player.status === 'fraidy-cat'
-                                ? 'bg-[#EA493A] text-white'
-                                : player.status === 'locked'
-                                ? 'bg-[#10B981] text-[#111111]'
-                                : player.status === 'domino'
-                                ? 'bg-[#FBBF24] text-[#111111]'
-                                : 'bg-white/10 text-white'
-                            }`}
-                          >
-                            {player.name.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <div className="font-medium text-sm sm:text-base text-white flex flex-wrap items-center gap-2">
-                              {player.name}
-                              {player.status === 'fraidy-cat' && (
-                                <span className="animate-stamp inline-block bg-[#EA493A] text-white text-[9px] font-bold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
-                                  CERTIFIED FRAIDY-CAT 🐔
-                                </span>
-                              )}
-                              {player.status === 'locked' && (
-                                <span className="inline-block bg-[#10B981]/20 text-[#34D399] border border-[#10B981]/30 text-[9px] font-semibold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
-                                  LOCKED IN ✓
-                                </span>
-                              )}
-                              {player.status === 'domino' && (
-                                <span className="inline-block bg-[#FBBF24] text-[#111111] text-[9px] font-bold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
-                                  PACT CARD 🃏
-                                </span>
-                              )}
-                              {player.status === 'pending' && (
-                                <span className="inline-block bg-white/10 text-white/75 text-[9px] font-semibold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
-                                  AT RISK OF FRAIDY-CAT
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-[11px] text-white/45 mt-0.5">
-                              {player.status === 'pending'
-                                ? 'Flip their Flash Card or accept before timer ends'
-                                : player.role}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2 self-end sm:self-center">
-                          {player.status !== 'locked' && (
-                            <button
-                              onClick={() => handlePlayerDecision(player.id, 'locked')}
-                              className="px-4 py-2 rounded-full bg-[#10B981] text-[#111111] text-[10px] font-bold tracking-wider uppercase hover:opacity-90 transition-opacity cursor-pointer"
-                            >
-                              Accept 🔥
-                            </button>
-                          )}
-                          {player.status !== 'locked' && player.status !== 'domino' && (
-                            <button
-                              onClick={() => handlePlayerDecision(player.id, 'domino')}
-                              className="px-3.5 py-2 rounded-full bg-[#FBBF24]/20 border border-[#FBBF24]/50 text-[#FBBF24] text-[10px] font-bold tracking-wider uppercase hover:bg-[#FBBF24] hover:text-[#111111] transition-colors cursor-pointer"
-                            >
-                              Play Pact 🃏
-                            </button>
-                          )}
-                          {player.status !== 'fraidy-cat' && (
-                            <button
-                              onClick={() => handlePlayerDecision(player.id, 'fraidy-cat')}
-                              className="px-4 py-2 rounded-full bg-white/5 border border-white/15 text-[10px] font-semibold tracking-wider uppercase text-white/70 hover:border-[#EA493A] hover:text-[#EA493A] transition-colors cursor-pointer"
-                            >
-                              Sit This Out
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Studio Share Actions */}
-                <div className="mt-6 flex flex-col sm:flex-row gap-3">
-                  <button
-                    onClick={handleWhatsAppChallenge}
-                    className="flex-1 py-3.5 px-6 rounded-full bg-[#EA493A] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-white hover:text-[#111111] transition-colors cursor-pointer"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    Send Fraidy-Cat Dare on WhatsApp
-                  </button>
-                  <button
-                    onClick={handleCopyShareLink}
-                    className="py-3.5 px-6 rounded-full bg-white/10 border border-white/15 text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-white/20 transition-colors cursor-pointer"
-                  >
-                    {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copiedLink ? 'Link Copied' : 'Copy Squad Link'}
-                  </button>
-                </div>
+              {/* Direct Bucketlistt CTA */}
+              <div className="p-6 sm:p-7 pt-0">
+                <button
+                  onClick={handleBookBucketlistt}
+                  className="w-full py-4 rounded-full bg-[#EA493A] text-white font-semibold text-[11px] tracking-[0.12em] uppercase flex items-center justify-center gap-2 hover:bg-[#141416] transition-colors cursor-pointer"
+                >
+                  Book {lockedCount} Squad Slots on Bucketlistt
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+                <p className="text-[10px] text-center text-black/45 mt-2.5 tracking-wide">
+                  {lockedCount} locked · {pendingCount} pending · Opens bucketlistt.com
+                </p>
               </div>
             </div>
+
+            {/* Right Column: Editorial Squad Roster */}
+            <div className="lg:col-span-7 flex flex-col justify-between">
+              <div>
+                <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-black/10">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-black/45 block">
+                        SQUAD ROSTER
+                      </span>
+                      <span className="text-[10px] font-mono text-black/35">
+                        #{challengeId.slice(0, 10)}
+                      </span>
+                    </div>
+                    <input
+                      value={squadName}
+                      onChange={(e) => setSquadName(e.target.value)}
+                      className="text-2xl sm:text-3xl font-normal tracking-[-0.02em] bg-transparent border-b border-transparent hover:border-black/20 focus:border-[#141416] outline-none mt-1 w-64"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleSyncGroup}
+                      className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-3 py-1.5 rounded-full bg-black/5 border border-black/10 text-black/75 hover:bg-black/10 transition-colors cursor-pointer"
+                      title="Sync latest squad updates from cloud"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      {syncStatus || 'Sync'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowCreateGroup((v) => !v)}
+                      className={`inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                        showCreateGroup
+                          ? 'bg-[#EA493A] border-[#EA493A] text-white'
+                          : 'bg-[#141416] text-white border-[#141416] hover:bg-[#EA493A] hover:border-[#EA493A]'
+                      }`}
+                    >
+                      <Plus className="w-3 h-3" />
+                      {showCreateGroup ? 'Close' : 'New Group'}
+                    </button>
+                    <div className="flex items-center gap-2 text-[11px] font-semibold tracking-wider uppercase ml-1">
+                      <span className="text-black/70">{lockedCount} Locked</span>
+                      <span className="text-black/20">/</span>
+                      <span className="text-[#EA493A]">{fraidyCatCount} Fraidy-Cat</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Create New Group Panel */}
+                {showCreateGroup && (
+                  <form
+                    onSubmit={handleCreateNewGroup}
+                    className="mt-4 p-4 rounded-2xl bg-black/[0.03] border border-[#EA493A]/35 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#EA493A]">
+                        Start a Fresh Trip Group
+                      </span>
+                      <span className="text-[10px] text-black/50">
+                        Generates a live shareable group link
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="Group name (e.g. Goa Chaos 2026)"
+                        value={newGroupName}
+                        onChange={(e) => setNewGroupName(e.target.value)}
+                        className="bg-white border border-black/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#141416] placeholder:text-black/40 outline-none focus:border-[#EA493A]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Your name (Captain)"
+                        value={captainName}
+                        onChange={(e) => setCaptainName(e.target.value)}
+                        className="bg-white border border-black/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#141416] placeholder:text-black/40 outline-none focus:border-[#EA493A]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#EA493A] text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-[#141416] transition-colors cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Create Group &amp; Get Share Link
+                    </button>
+                  </form>
+                )}
+
+                {/* Join Invited Group Banner */}
+                {invitedMode && (
+                  <form
+                    onSubmit={handleJoinInvitedGroup}
+                    className="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 flex flex-col sm:flex-row sm:items-center gap-3"
+                  >
+                    <div className="flex-1">
+                      <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-emerald-700 block">
+                        You Were Invited to {squadName}
+                      </span>
+                      <p className="text-xs text-black/65 mt-0.5">
+                        Enter your name to put yourself on the ledge or select your card below.
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Your name..."
+                        value={joinName}
+                        onChange={(e) => setJoinName(e.target.value)}
+                        className="w-36 sm:w-44 bg-white border border-black/15 rounded-full px-4 py-2 text-xs text-[#141416] placeholder:text-black/40 outline-none focus:border-emerald-600"
+                      />
+                      <button
+                        type="submit"
+                        className="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-[11px] font-semibold tracking-wider uppercase px-4 py-2 rounded-full hover:bg-emerald-700 transition-colors cursor-pointer shrink-0"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        Join
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Add Friend Form */}
+                <form onSubmit={handleAddFriend} className="mt-5 flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Tag a friend (e.g. Siddharth) — starts at Fraidy-Cat risk..."
+                    value={newFriendName}
+                    onChange={(e) => setNewFriendName(e.target.value)}
+                    className="flex-1 bg-white border border-black/10 rounded-full px-5 py-3 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-[#141416]"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 bg-[#141416] text-white text-[11px] font-semibold tracking-wider uppercase px-5 py-3 rounded-full hover:bg-[#EA493A] transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Challenge
+                  </button>
+                </form>
+
+                {/* Clean Hairline List of Squad Players */}
+                <div className="mt-6 divide-y divide-black/10 border-t border-b border-black/10">
+                  {players.map((player) => (
+                    <div
+                      key={player.id}
+                      className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3.5">
+                        <div
+                          className={`w-9 h-9 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 ${
+                            player.status === 'fraidy-cat'
+                              ? 'bg-[#EA493A] text-white'
+                              : player.status === 'locked'
+                              ? 'bg-[#141416] text-white'
+                              : 'bg-[#EAE7E1] text-[#141416]'
+                          }`}
+                        >
+                          {player.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <div className="font-medium text-sm sm:text-base flex items-center gap-2.5">
+                            {player.name}
+                            {player.status === 'fraidy-cat' && (
+                              <span className="animate-stamp inline-block bg-[#EA493A] text-white text-[9px] font-bold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
+                                CERTIFIED FRAIDY-CAT 🐔
+                              </span>
+                            )}
+                            {player.status === 'locked' && (
+                              <span className="inline-block bg-[#141416] text-white text-[9px] font-semibold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
+                                LOCKED IN ✓
+                              </span>
+                            )}
+                            {player.status === 'domino' && (
+                              <span className="inline-block bg-[#FBBF24] text-[#111111] text-[9px] font-bold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
+                                PACT CARD 🃏
+                              </span>
+                            )}
+                            {player.status === 'pending' && (
+                              <span className="inline-block bg-[#EAE7E1] text-black/65 text-[9px] font-semibold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
+                                AT RISK OF FRAIDY-CAT
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-black/45 mt-0.5">
+                            {player.status === 'pending'
+                              ? 'Accept before timer ends or get stamped Fraidy-Cat'
+                              : player.role}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 self-end sm:self-center">
+                        {player.status !== 'locked' && (
+                          <button
+                            onClick={() => handlePlayerDecision(player.id, 'locked')}
+                            className="px-4 py-2 rounded-full bg-[#141416] text-white text-[10px] font-semibold tracking-wider uppercase hover:bg-black/80 transition-colors cursor-pointer"
+                          >
+                            Accept 🔥
+                          </button>
+                        )}
+                        {player.status !== 'locked' && player.status !== 'domino' && (
+                          <button
+                            onClick={() => handlePlayerDecision(player.id, 'domino')}
+                            className="px-3.5 py-2 rounded-full bg-[#FBBF24]/25 border border-[#FBBF24] text-[#111111] text-[10px] font-bold tracking-wider uppercase hover:bg-[#FBBF24] transition-colors cursor-pointer"
+                          >
+                            Play Pact 🃏
+                          </button>
+                        )}
+                        {player.status !== 'fraidy-cat' && (
+                          <button
+                            onClick={() => handlePlayerDecision(player.id, 'fraidy-cat')}
+                            className="px-4 py-2 rounded-full bg-white border border-black/15 text-[10px] font-semibold tracking-wider uppercase text-black/70 hover:border-[#EA493A] hover:text-[#EA493A] transition-colors cursor-pointer"
+                          >
+                            Sit This Out
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Clean Studio Share Actions */}
+              <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={handleWhatsAppChallenge}
+                  className="flex-1 py-3.5 px-6 rounded-full bg-[#141416] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-[#EA493A] transition-colors cursor-pointer"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  Send Fraidy-Cat Dare on WhatsApp
+                </button>
+                <button
+                  onClick={handleCopyShareLink}
+                  className="py-3.5 px-6 rounded-full bg-[#EAE7E1] text-[#141416] font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-black/10 transition-colors cursor-pointer"
+                >
+                  {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedLink ? 'Link Copied' : 'Copy Squad Link'}
+                </button>
+              </div>
+            </div>
+          </div>
           </div>
         )}
 
@@ -1281,28 +1265,26 @@ export default function SquadGameArena({
         {/* ===================================================== */}
         {activeTab === 'level2' && (
           <div className="pt-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-black/10">
               <div>
-                <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#EA493A]">
+                <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-black/45">
                   LEVEL 02 · DURING TRIP
                 </span>
-                <h3 className="text-3xl font-normal tracking-[-0.02em] mt-1 text-white">
+                <h3 className="text-3xl font-normal tracking-[-0.02em] mt-1">
                   {mission.title} — Live Dares
                 </h3>
               </div>
               <div className="text-right">
-                <div className="text-[10px] uppercase tracking-[0.18em] text-white/45">
+                <div className="text-[10px] uppercase tracking-[0.18em] text-black/45">
                   SQUAD HYPE XP
                 </div>
-                <div className="text-3xl font-normal tracking-tight text-[#10B981]">
-                  {hypePercent}%
-                </div>
+                <div className="text-3xl font-normal tracking-tight">{hypePercent}%</div>
               </div>
             </div>
 
-            <div className="w-full h-[3px] bg-white/10 rounded-full overflow-hidden mt-2">
+            <div className="w-full h-[2px] bg-black/10 mt-1">
               <div
-                className="h-full bg-gradient-to-r from-[#EA493A] to-[#10B981] transition-all duration-500"
+                className="h-full bg-[#EA493A] transition-all duration-500"
                 style={{ width: `${hypePercent}%` }}
               />
             </div>
@@ -1316,25 +1298,25 @@ export default function SquadGameArena({
                     onClick={() => handleToggleDare(idx)}
                     className={`p-6 rounded-2xl border text-left transition-all cursor-pointer flex items-start justify-between gap-4 ${
                       done
-                        ? 'bg-[#10B981]/15 text-white border-[#10B981]/50 shadow-[0_0_24px_rgba(16,185,129,0.15)]'
-                        : 'bg-[#14141D] text-white border-white/10 hover:border-white/30'
+                        ? 'bg-[#141416] text-white border-[#141416]'
+                        : 'bg-white text-[#141416] border-black/8 hover:border-black/30'
                     }`}
                   >
                     <div>
                       <span
                         className={`text-[10px] font-mono tracking-widest uppercase ${
-                          done ? 'text-[#34D399]' : 'text-white/45'
+                          done ? 'text-white/50' : 'text-black/40'
                         }`}
                       >
                         DARE 0{idx + 1} · +25% HYPE
                       </span>
-                      <p className={`text-sm font-medium mt-1.5 ${done ? 'line-through opacity-80' : ''}`}>
+                      <p className={`text-sm font-medium mt-1.5 ${done ? 'line-through opacity-75' : ''}`}>
                         {dare}
                       </p>
                     </div>
                     <div
                       className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
-                        done ? 'bg-[#10B981] text-[#111111]' : 'border border-white/25'
+                        done ? 'bg-white text-[#141416]' : 'border border-black/20'
                       }`}
                     >
                       {done && <Check className="w-3.5 h-3.5" />}
@@ -1347,7 +1329,7 @@ export default function SquadGameArena({
             <div className="mt-8 flex justify-end">
               <button
                 onClick={() => onChangeTab('level3')}
-                className="inline-flex items-center gap-2 bg-white text-[#111111] text-[11px] font-semibold tracking-[0.1em] uppercase px-6 py-3.5 rounded-full hover:bg-[#EA493A] hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 bg-[#141416] text-white text-[11px] font-semibold tracking-[0.1em] uppercase px-6 py-3.5 rounded-full hover:bg-[#EA493A] transition-colors cursor-pointer"
               >
                 Open Roast Tribunal →
               </button>
@@ -1356,32 +1338,34 @@ export default function SquadGameArena({
         )}
 
         {/* ===================================================== */}
-        {/* LEVEL 3: AFTER TRIP — DARK ROAST TRIBUNAL & REDEEM    */}
+        {/* LEVEL 3: AFTER TRIP — KILN EDITORIAL ROAST & REDEEM   */}
         {/* ===================================================== */}
         {activeTab === 'level3' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-10">
+            {/* Left Column: Clean KILN Editorial Tribunal List */}
             <div className="lg:col-span-7">
-              <div className="pb-6 border-b border-white/10">
-                <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#EA493A]">
+              <div className="pb-6 border-b border-black/10">
+                <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-black/45">
                   LEVEL 03 · SQUAD-CREATED TAGS &amp; VOTING
                 </span>
-                <h3 className="text-3xl font-normal tracking-[-0.02em] mt-1 text-white">
+                <h3 className="text-3xl font-normal tracking-[-0.02em] mt-1">
                   Create &amp; Vote Your Squad Tags
                 </h3>
-                <p className="text-xs text-white/60 mt-1.5">
-                  Pick from our <strong className="text-white">suggested tags</strong> below or{' '}
-                  <strong className="text-white">create your own custom tag</strong> in any language,
-                  color &amp; font size. Tags are 100% user-chosen by your squad.
+                <p className="text-xs text-black/60 mt-1.5">
+                  Pick from our <strong>suggested tags</strong> below or{' '}
+                  <strong>create your own custom tag</strong> in any language, color &amp; font size.
+                  Tags are 100% user-chosen by your squad.
                 </p>
               </div>
 
-              {/* Custom Squad Tag Builder (Dark Glass) */}
+              {/* Super-Easy 2-Step Custom Squad Tag Builder with Bouncy Animations */}
               <form
                 onSubmit={handleAddCustomTag}
-                className="my-5 bg-[#14141D] border border-white/10 rounded-2xl p-5 space-y-4 transition-all"
+                className="my-5 bg-[#F7F6F2] border border-black/10 rounded-2xl p-5 space-y-4 transition-all"
               >
+                {/* Step 1: 1-Tap Quick Ideas OR Type Your Own */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#FBBF24]">
+                  <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#C93325]">
                     STEP 1 · TYPE OR TAP A FUN TAG
                   </span>
                   {customTagText.trim() && (
@@ -1405,6 +1389,7 @@ export default function SquadGameArena({
                   )}
                 </div>
 
+                {/* 1-Tap Starter Chips */}
                 <div className="flex flex-wrap gap-1.5">
                   {QUICK_TAG_TEMPLATES.map((tpl) => (
                     <button
@@ -1415,7 +1400,7 @@ export default function SquadGameArena({
                         setCustomTagEmoji(tpl.emoji);
                         setCustomTagColorId(tpl.colorId);
                       }}
-                      className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold text-white hover:border-[#EA493A] hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer"
+                      className="px-3 py-1.5 rounded-full bg-white border border-black/10 text-[10px] font-semibold text-[#141416] hover:border-[#EA493A] hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer"
                     >
                       {tpl.emoji} {tpl.label}
                     </button>
@@ -1429,19 +1414,20 @@ export default function SquadGameArena({
                     value={customTagText}
                     onChange={(e) => setCustomTagText(e.target.value)}
                     placeholder="Or type in your own language (e.g. CHAI SPONSOR)..."
-                    className="flex-1 bg-white/5 border border-white/15 rounded-full px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-white/40 outline-none focus:border-white/40 transition-colors"
+                    className="flex-1 bg-white border border-black/15 rounded-full px-4 py-2.5 text-xs sm:text-sm outline-none focus:border-[#141416] transition-colors"
                   />
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-full bg-[#EA493A] text-white text-[11px] font-semibold tracking-wider uppercase hover:bg-white hover:text-[#111111] hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0 shadow-sm"
+                    className="px-6 py-2.5 rounded-full bg-[#141416] text-white text-[11px] font-semibold tracking-wider uppercase hover:bg-[#EA493A] hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0 shadow-sm"
                   >
                     + Add Tag
                   </button>
                 </div>
 
-                <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                {/* Step 2: Style It (Emoji, Color, Font Size) */}
+                <div className="pt-2 border-t border-black/8 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-white/45 mr-1">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-black/45 mr-1">
                       Step 2:
                     </span>
                     {CUSTOM_EMOJIS.map((em) => (
@@ -1451,8 +1437,8 @@ export default function SquadGameArena({
                         onClick={() => setCustomTagEmoji(em)}
                         className={`w-7 h-7 rounded-full text-xs flex items-center justify-center cursor-pointer transition-all duration-200 hover:scale-125 active:scale-90 ${
                           customTagEmoji === em
-                            ? 'bg-white text-[#111111] scale-110 shadow-sm'
-                            : 'bg-white/10 border border-white/10'
+                            ? 'bg-[#141416] scale-110 shadow-sm'
+                            : 'bg-white border border-black/10'
                         }`}
                       >
                         {em}
@@ -1469,14 +1455,14 @@ export default function SquadGameArena({
                           title={c.label}
                           onClick={() => setCustomTagColorId(c.id)}
                           className={`w-5 h-5 rounded-full cursor-pointer transition-all duration-200 hover:scale-125 active:scale-90 ${
-                            customTagColorId === c.id ? 'ring-2 ring-offset-2 ring-offset-[#14141D] ring-white scale-110' : ''
+                            customTagColorId === c.id ? 'ring-2 ring-offset-2 ring-[#141416] scale-110' : ''
                           }`}
                           style={{ backgroundColor: c.hex }}
                         />
                       ))}
                     </div>
 
-                    <div className="inline-flex bg-white/5 border border-white/10 rounded-full p-0.5">
+                    <div className="inline-flex bg-white border border-black/10 rounded-full p-0.5">
                       {CUSTOM_SIZES.map((sz) => (
                         <button
                           key={sz.id}
@@ -1484,8 +1470,8 @@ export default function SquadGameArena({
                           onClick={() => setCustomTagSizeId(sz.id)}
                           className={`px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer transition-all ${
                             customTagSizeId === sz.id
-                              ? 'bg-white text-[#111111]'
-                              : 'text-white/60 hover:text-white'
+                              ? 'bg-[#141416] text-white'
+                              : 'text-black/60 hover:text-[#141416]'
                           }`}
                         >
                           {sz.label}
@@ -1496,7 +1482,7 @@ export default function SquadGameArena({
                 </div>
               </form>
 
-              <div className="divide-y divide-white/10 border-t border-b border-white/10">
+              <div className="divide-y divide-black/10 border-t border-b border-black/10">
                 {players.map((player) => {
                   const currentBadgeId = roastVotes[player.id] || 'fraidy-cat';
                   const currentBadge =
@@ -1506,10 +1492,10 @@ export default function SquadGameArena({
                   return (
                     <div key={player.id} className="py-5">
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                        <div className="text-base font-medium text-white flex items-center gap-2.5">
+                        <div className="text-base font-medium flex items-center gap-2.5">
                           {player.name}
                           {player.redeemed && (
-                            <span className="bg-[#10B981] text-[#111111] text-[9px] font-bold tracking-wider px-2.5 py-0.5 rounded-full uppercase">
+                            <span className="bg-[#141416] text-white text-[9px] font-semibold tracking-wider px-2.5 py-0.5 rounded-full uppercase">
                               REDEEMED ✓
                             </span>
                           )}
@@ -1534,8 +1520,8 @@ export default function SquadGameArena({
                             onClick={() => handleVoteBadge(player.id, b.id)}
                             className={`px-3 py-2 rounded-full text-[11px] font-semibold tracking-wide transition-all cursor-pointer border ${
                               currentBadgeId === b.id
-                                ? 'bg-white text-[#111111] border-white'
-                                : 'bg-white/5 text-white/70 border-white/15 hover:border-white/40'
+                                ? 'bg-[#141416] text-white border-[#141416]'
+                                : 'bg-white text-black/65 border-black/12 hover:border-black/40'
                             }`}
                           >
                             {b.emoji} {b.label}
@@ -1545,10 +1531,10 @@ export default function SquadGameArena({
 
                       {isRoast && (
                         <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
-                          <span className="text-white/45">{currentBadge.redeemRule}</span>
+                          <span className="text-black/45">{currentBadge.redeemRule}</span>
                           <button
                             onClick={() => handleSimulateRedeem(player.id)}
-                            className="inline-flex items-center gap-1 font-semibold text-[#FBBF24] hover:text-white transition-colors cursor-pointer shrink-0"
+                            className="inline-flex items-center gap-1 font-semibold text-[#141416] hover:text-[#EA493A] transition-colors cursor-pointer shrink-0"
                           >
                             <RefreshCw className="w-3 h-3" />
                             Simulate Next Trip Redeem
@@ -1561,23 +1547,23 @@ export default function SquadGameArena({
               </div>
             </div>
 
-            {/* Right Column: Glowing IG Story Card Studio */}
-            <div className="lg:col-span-5 bg-gradient-to-b from-[#1A1A26] to-[#12121A] rounded-2xl p-6 sm:p-8 flex flex-col justify-between border border-white/12 shadow-[0_20px_60px_rgba(0,0,0,0.4)]">
+            {/* Right Column: Studio Stone Card for IG Story Debrief */}
+            <div className="lg:col-span-5 bg-[#EAE7E1] rounded-2xl p-6 sm:p-8 flex flex-col justify-between border border-black/8">
               <div>
-                <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#FBBF24]">
+                <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-black/55">
                   9:16 INSTAGRAM STORY CARD
                 </span>
-                <h3 className="text-3xl font-normal tracking-[-0.02em] mt-2 text-white">
+                <h3 className="text-3xl font-normal tracking-[-0.02em] mt-2 text-[#141416]">
                   Expose Your Squad on IG Stories.
                 </h3>
-                <p className="text-xs text-white/65 mt-2 leading-relaxed">
+                <p className="text-xs text-black/65 mt-2 leading-relaxed">
                   Download a 9:16 Story Poster in 1 click. Whoever gets{' '}
                   <strong className="text-[#EA493A]">FRAIDY-CAT</strong> will book the next trip
                   just to clear their name.
                 </p>
 
                 {/* Crisp White Studio Preview Card */}
-                <div className="mt-6 bg-white rounded-xl p-5 shadow-[0_14px_40px_rgba(0,0,0,0.45)] space-y-3">
+                <div className="mt-6 bg-white rounded-xl p-5 shadow-[0_12px_32px_rgba(0,0,0,0.06)] space-y-3">
                   <div className="flex items-center justify-between text-[10px] tracking-[0.16em] uppercase text-black/45 border-b border-black/10 pb-2.5">
                     <span>{mission.shortLabel}</span>
                     <span>{squadName}</span>
@@ -1606,7 +1592,7 @@ export default function SquadGameArena({
               <div className="mt-6 space-y-2.5">
                 <button
                   onClick={handleDownloadPoster}
-                  className="w-full py-3.5 rounded-full bg-white text-[#111111] font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-[#FBBF24] transition-colors cursor-pointer"
+                  className="w-full py-3.5 rounded-full bg-[#141416] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-black/85 transition-colors cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Download 9:16 IG Story Card
@@ -1614,7 +1600,7 @@ export default function SquadGameArena({
 
                 <button
                   onClick={handleBookBucketlistt}
-                  className="w-full py-3.5 rounded-full bg-[#EA493A] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-white hover:text-[#111111] transition-colors cursor-pointer shadow-sm"
+                  className="w-full py-3.5 rounded-full bg-[#EA493A] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-[#141416] transition-colors cursor-pointer shadow-sm"
                 >
                   Book Next Trip to Remove Badge
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1625,34 +1611,34 @@ export default function SquadGameArena({
         )}
       </div>
 
-      {/* Cold Feet Buster: POV & Safety Modal (Dark Obsidian) */}
+      {/* Cold Feet Buster: POV & Safety Modal */}
       {showPovModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#14141D] text-white border border-white/15 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
             <div className="relative aspect-video">
               <img src={mission.image} alt={mission.title} className="w-full h-full object-cover" />
               <button
                 onClick={() => setShowPovModal(false)}
-                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/75 text-white border border-white/20 flex items-center justify-center shadow-md cursor-pointer"
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-[#141416] flex items-center justify-center shadow-md cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
-              <div className="absolute bottom-3 left-3 bg-[#EA493A] text-white text-[10px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full">
+              <div className="absolute bottom-3 left-3 bg-[#141416] text-white text-[10px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full">
                 POV PREVIEW
               </div>
             </div>
             <div className="p-6">
-              <h4 className="text-xl font-normal tracking-tight text-white">{mission.title}</h4>
-              <p className="text-sm text-white/75 mt-2">{mission.povHook}</p>
-              <div className="mt-4 bg-white/5 border border-white/10 rounded-xl p-3.5 flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
-                <div className="text-xs text-white/80">
-                  <strong className="text-white">100% Certified Safety:</strong> {mission.safetyNote}
+              <h4 className="text-xl font-normal tracking-tight">{mission.title}</h4>
+              <p className="text-sm text-black/70 mt-2">{mission.povHook}</p>
+              <div className="mt-4 bg-[#FAF9F6] rounded-xl p-3.5 flex items-start gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-[#141416] shrink-0 mt-0.5" />
+                <div className="text-xs text-black/80">
+                  <strong>100% Certified Safety:</strong> {mission.safetyNote}
                 </div>
               </div>
               <button
                 onClick={() => setShowPovModal(false)}
-                className="mt-5 w-full py-3 rounded-full bg-white text-[#111111] hover:bg-[#EA493A] hover:text-white transition-colors text-[11px] font-semibold uppercase tracking-widest cursor-pointer"
+                className="mt-5 w-full py-3 rounded-full bg-[#141416] text-white text-[11px] font-semibold uppercase tracking-widest cursor-pointer"
               >
                 Back to Squad
               </button>
