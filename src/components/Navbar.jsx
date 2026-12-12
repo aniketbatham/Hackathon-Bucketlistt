@@ -53,7 +53,7 @@ export default function Navbar({
         >
           <span
             className={`text-[30px] sm:text-[36px] font-normal tracking-[-0.04em] leading-none inline-flex items-baseline select-none transition-colors duration-300 ${
-              activePage === 'rewards' || overLightBg
+              activePage === 'rewards' || activePage === 'strangers' || overLightBg
                 ? 'text-[#141416]'
                 : 'text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]'
             }`}
@@ -64,7 +64,9 @@ export default function Navbar({
               <svg
                 viewBox="0 0 28 20"
                 className={`absolute -top-[10px] sm:-top-[12px] left-1/2 -translate-x-1/2 w-[18px] sm:w-[22px] h-auto pointer-events-none transition-colors duration-300 ${
-                  activePage === 'rewards' || overLightBg ? 'text-[#D93829]' : 'text-white'
+                  activePage === 'rewards' || activePage === 'strangers' || overLightBg
+                    ? 'text-[#D93829]'
+                    : 'text-white'
                 }`}
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -107,11 +109,10 @@ export default function Navbar({
           <button
             onClick={() => {
               setActiveNav('strangers');
-              scrollToSection('strangers-trip-section');
+              setMenuOpen(false);
+              onNavigatePage('strangers');
             }}
-            className={`hidden md:inline-flex ${pillClass(
-              activePage === 'home' && activeNav === 'strangers'
-            )}`}
+            className={`hidden md:inline-flex ${pillClass(activePage === 'strangers')}`}
           >
             Strangers Trip
           </button>
@@ -158,7 +159,6 @@ export default function Navbar({
                 { label: '03 — Bucketlistt Missions', id: 'missions-section' },
                 { label: '04 — The Roast Wall', id: 'roast-wall-section' },
                 { label: '05 — Play Fraidy-Cat', id: 'game-arena-section' },
-                { label: '06 — Strangers Mystery Trip', id: 'strangers-trip-section' },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -168,6 +168,15 @@ export default function Navbar({
                   {item.label}
                 </button>
               ))}
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  onNavigatePage('strangers');
+                }}
+                className="text-left text-2xl sm:text-4xl font-light tracking-tight text-white/85 hover:text-white hover:translate-x-2 transition-all cursor-pointer"
+              >
+                06 — Strangers Mystery Trip
+              </button>
               <button
                 onClick={() => {
                   setMenuOpen(false);

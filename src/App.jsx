@@ -19,9 +19,11 @@ const INITIAL_METRICS = {
 };
 
 export default function App() {
-  const [activePage, setActivePage] = useState(() =>
-    window.location.hash === '#rewards' ? 'rewards' : 'home'
-  );
+  const [activePage, setActivePage] = useState(() => {
+    if (window.location.hash === '#rewards') return 'rewards';
+    if (window.location.hash === '#strangers') return 'strangers';
+    return 'home';
+  });
   const [selectedMissionId, setSelectedMissionId] = useState('rishikesh-bungee');
   const [activeTab, setActiveTab] = useState('level1');
   const [metrics, setMetrics] = useState(() => {
@@ -71,7 +73,12 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    if (window.location.hash === '#rewards') {
+    if (page === 'strangers') {
+      window.location.hash = '#strangers';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (window.location.hash === '#rewards' || window.location.hash === '#strangers') {
       history.replaceState(null, '', window.location.pathname);
     }
     requestAnimationFrame(() => {
@@ -123,6 +130,13 @@ export default function App() {
         <main>
           <AdventureRewardsPage onBackHome={() => handleNavigatePage('home')} />
         </main>
+      ) : activePage === 'strangers' ? (
+        <main>
+          <StrangersTripSection
+            onIncrementMetric={incrementMetric}
+            onBackHome={() => handleNavigatePage('home')}
+          />
+        </main>
       ) : (
         <main>
           {/* 1. KILN Kinetic Grey Hero + Floating Parallax Cards + Giant White Marquee */}
@@ -145,9 +159,6 @@ export default function App() {
             onChangeTab={setActiveTab}
             onIncrementMetric={incrementMetric}
           />
-
-          {/* 6. Solo / Strangers Mystery Trip (Max 20 + Secret Fraidy-Cat Spotter) */}
-          <StrangersTripSection onIncrementMetric={incrementMetric} />
         </main>
       )}
 

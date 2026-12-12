@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { MISSIONS, ROAST_BADGES } from '../data/missions';
+import YohakuTunnelHero from './YohakuTunnelHero';
 import {
   clearFattuTagsRemote,
   fetchStrangerMembersRemote,
@@ -50,7 +51,7 @@ const INITIAL_STRANGERS = [
   { id: 's12', name: 'Naina (Ahmedabad)', vibe: 'GoPro Ready', secretBadge: 'sher' },
 ];
 
-export default function StrangersTripSection({ onIncrementMetric }) {
+export default function StrangersTripSection({ onIncrementMetric, onBackHome }) {
   const [selectedMissionId, setSelectedMissionId] = useState(MISSIONS[0].id);
   const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
   const [userName, setUserName] = useState('');
@@ -188,11 +189,24 @@ export default function StrangersTripSection({ onIncrementMetric }) {
     window.open(mission.bucketlisttUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const scrollToBlock = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <section
-      id="strangers-trip-section"
-      className="relative z-30 bg-[#F3F1EC] text-[#141416] py-20 sm:py-28 px-5 sm:px-10 border-t border-black/10"
-    >
+    <div className="min-h-screen bg-[#F5F4F0] text-[#141416]">
+      <YohakuTunnelHero
+        matchedCount={strangers.length}
+        onStartMatch={() => scrollToBlock('strangers-matcher')}
+        onSeeRadar={() => scrollToBlock('strangers-radar')}
+        onBackHome={onBackHome}
+      />
+
+      <section
+        id="strangers-matcher"
+        className="relative z-30 bg-[#F3F1EC] text-[#141416] py-16 sm:py-24 px-5 sm:px-10"
+      >
       <div className="max-w-6xl mx-auto">
         {/* KILN Studio Editorial Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-black/10">
@@ -317,7 +331,7 @@ export default function StrangersTripSection({ onIncrementMetric }) {
             </div>
 
             {/* Studio Stone Card: Hidden Badge Radar (NO NAMES REVEALED!) */}
-            <div className="bg-[#EAE7E1] rounded-2xl p-6 sm:p-7 border border-black/8">
+            <div id="strangers-radar" className="bg-[#EAE7E1] rounded-2xl p-6 sm:p-7 border border-black/8">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-black/65">
                   SECRET GROUP RADAR
@@ -536,6 +550,7 @@ export default function StrangersTripSection({ onIncrementMetric }) {
           </div>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }
