@@ -151,29 +151,39 @@ export default function App() {
         </main>
       )}
 
-      {/* Clean Minimal Editorial Footer */}
-      <footer className="bg-[#111111] text-white py-12 px-6 sm:px-12">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      {/* Sleek Dark Closing Footer */}
+      <footer className="bg-[#07070A] text-white py-12 px-6 sm:px-12 border-t border-white/10">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <div className="text-sm font-bold tracking-[0.16em] uppercase">
-              BUCKETLISTT
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold tracking-[0.16em] uppercase text-white">
+                BUCKETLISTT
+              </span>
+              <span className="rounded-full bg-[#EA493A]/20 border border-[#EA493A]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#EA493A]">
+                SQUADBET
+              </span>
             </div>
-            <p className="text-xs text-white/55 mt-1">
+            <p className="text-xs text-white/55 mt-1.5">
               From “we should do this someday” to “booked” — built for #TheNextBet.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="text-xs text-white/60">
-              <strong className="text-white">{metrics.bucketlisttClicks}</strong> Bucketlistt Clicks ·{' '}
-              <strong className="text-white">{metrics.squadsLocked}</strong> Players Locked
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2 rounded-full bg-white/5 border border-white/10 px-4 py-2 text-xs text-white/70">
+              <span>
+                <strong className="text-white">{metrics.bucketlisttClicks}</strong> Bucketlistt Clicks
+              </span>
+              <span className="text-white/25">·</span>
+              <span>
+                <strong className="text-[#10B981]">{metrics.squadsLocked}</strong> Players Locked
+              </span>
             </div>
             <a
               href={BUCKETLISTT_BASE_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => incrementMetric('bucketlisttClicks')}
-              className="inline-flex items-center gap-1.5 bg-white text-[#111111] text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-full hover:bg-[#FF3B30] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 bg-[#EA493A] text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-full hover:bg-white hover:text-[#111111] transition-colors shadow-[0_6px_22px_rgba(234,73,58,0.35)]"
             >
               Book on Bucketlistt
               <ArrowUpRight className="w-3.5 h-3.5" />
