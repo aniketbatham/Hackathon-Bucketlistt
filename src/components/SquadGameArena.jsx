@@ -33,6 +33,39 @@ const QUICK_TAG_TEMPLATES = [
   { label: 'LATE LATIF', emoji: '⏰', colorId: 'charcoal' },
 ];
 
+const NERVE_FLASH_CARDS = [
+  {
+    tag: 'CARD 01 · THE REGRET CHECK',
+    title: 'How many college weekends are left?',
+    prompt:
+      'After graduation everyone moves to different cities. Say yes now—or watch Sunday’s IG Stories from your hostel room.',
+  },
+  {
+    tag: 'CARD 02 · THE 10% REALITY',
+    title: 'It costs less than one pizza order today.',
+    prompt:
+      'You only pay 10% right now to lock your spot on Bucketlistt. Pay the rest when you actually reach the jump zone.',
+  },
+  {
+    tag: 'CARD 03 · THE GROUP PACT',
+    title: 'Scared to lock first? Play the Pact Card.',
+    prompt:
+      'Commit conditionally: your slot auto-locks the exact second 2+ friends in your squad lock in with you.',
+  },
+  {
+    tag: 'CARD 04 · STRANGER TAKEOVER',
+    title: 'If you bail, a stranger takes your seat.',
+    prompt:
+      'Solo explorers are waiting for this exact weekend batch. Don’t let a random stranger replace you in your own gang.',
+  },
+  {
+    tag: 'CARD 05 · NO EXCUSES DARE',
+    title: 'Last one to lock buys everyone’s Maggi.',
+    prompt:
+      'First friends to lock get full immunity. Whoever stalls at the edge sponsors post-adventure chai & Maggi for the crew!',
+  },
+];
+
 const CUSTOM_COLORS = [
   { id: 'coral', label: 'Sunset Coral', hex: '#EA493A', bg: '#FFF1F0' },
   { id: 'charcoal', label: 'Deep Charcoal', hex: '#141416', bg: '#EAE7E1' },
@@ -79,6 +112,8 @@ export default function SquadGameArena({
   const [copiedLink, setCopiedLink] = useState(false);
   const [selectedLedgeId, setSelectedLedgeId] = useState('p2');
   const [dominoTriggered, setDominoTriggered] = useState(false);
+  const [flashCardIdx, setFlashCardIdx] = useState(0);
+  const [isCardFlipped, setIsCardFlipped] = useState(false);
   const [screamBet, setScreamBet] = useState('Aman');
   const [completedDares, setCompletedDares] = useState([]);
   const [roastVotes, setRoastVotes] = useState({
@@ -436,7 +471,7 @@ export default function SquadGameArena({
                   </span>
                   {dominoCount > 0 && (
                     <span className="px-3 py-1 rounded-full bg-[#FBBF24]/20 text-[#FBBF24] border border-[#FBBF24]/30">
-                      {dominoCount} Domino Waiting ⚡
+                      {dominoCount} Pact Card 🃏
                     </span>
                   )}
                   <span className="px-3 py-1 rounded-full bg-[#EA493A]/20 text-[#FF7A6E] border border-[#EA493A]/30">
@@ -481,7 +516,10 @@ export default function SquadGameArena({
                       <button
                         key={p.id}
                         type="button"
-                        onClick={() => setSelectedLedgeId(p.id)}
+                        onClick={() => {
+                          setSelectedLedgeId(p.id);
+                          setIsCardFlipped(false);
+                        }}
                         className={`group relative flex flex-col items-center cursor-pointer transition-all duration-300 ${
                           isBailed
                             ? 'translate-y-7 opacity-60'
@@ -505,7 +543,7 @@ export default function SquadGameArena({
                           {isLocked
                             ? 'LOCKED 🔥'
                             : isDomino
-                            ? 'IF 2+ GO ⚡'
+                            ? 'PACT CARD 🃏'
                             : isBailed
                             ? 'BAILED 🐔'
                             : 'ON EDGE 😰'}
@@ -542,55 +580,120 @@ export default function SquadGameArena({
                 {/* Visual Bridge / Platform Bar */}
                 <div className="relative z-10 h-3 w-full rounded-full bg-gradient-to-r from-white/25 via-white/60 to-[#EA493A] shadow-[0_6px_24px_rgba(234,73,58,0.4)]" />
 
-                {/* Interactive Hold-Your-Nerve Control Bar for Selected Character */}
+                {/* Interactive Flippable Flash Card for Selected Character */}
                 {selectedLedgePlayer && (
-                  <div className="relative z-10 mt-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div>
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-white/60">
-                        SELECTED ON LEDGE
-                      </div>
-                      <div className="text-sm sm:text-base font-semibold text-white">
-                        {selectedLedgePlayer.name}{' '}
-                        <span className="text-xs font-normal text-white/65">
-                          — {selectedLedgePlayer.role}
-                        </span>
-                      </div>
-                    </div>
+                  <div className="relative z-10 mt-6">
+                    {!isCardFlipped ? (
+                      <div
+                        onClick={() => setIsCardFlipped(true)}
+                        className="rounded-2xl bg-[#FAF9F6] text-[#141416] border-2 border-white/20 p-5 sm:p-6 shadow-[0_14px_40px_rgba(0,0,0,0.35)] cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <span className="inline-flex items-center gap-1.5 bg-[#141416] text-white text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full">
+                            🃏 {NERVE_FLASH_CARDS[flashCardIdx].tag}
+                          </span>
+                          <span className="text-[11px] font-semibold text-black/55">
+                            For: <strong className="text-[#EA493A]">{selectedLedgePlayer.name}</strong>
+                          </span>
+                        </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handlePlayerDecision(selectedLedgePlayer.id, 'locked')}
-                        className="px-4 py-2 rounded-full bg-[#10B981] text-[#111111] text-[10px] font-bold tracking-wider uppercase hover:opacity-90 transition-opacity cursor-pointer"
-                      >
-                        🔥 Lock Now (10%)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handlePlayerDecision(selectedLedgePlayer.id, 'domino')}
-                        className="px-4 py-2 rounded-full bg-[#FBBF24] text-[#111111] text-[10px] font-bold tracking-wider uppercase hover:opacity-90 transition-opacity cursor-pointer"
-                      >
-                        ⚡ If 2+ Go, I&apos;m In
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handlePlayerDecision(selectedLedgePlayer.id, 'fraidy-cat')}
-                        className="px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white text-[10px] font-semibold tracking-wider uppercase hover:bg-[#EA493A] hover:border-[#EA493A] transition-colors cursor-pointer"
-                      >
-                        🐔 Bail
-                      </button>
+                        <h4 className="text-lg sm:text-xl font-semibold tracking-tight text-[#141416]">
+                          {NERVE_FLASH_CARDS[flashCardIdx].title}
+                        </h4>
+                        <p className="text-xs sm:text-sm text-black/70 mt-1.5 leading-relaxed">
+                          &ldquo;{NERVE_FLASH_CARDS[flashCardIdx].prompt}&rdquo;
+                        </p>
 
-                      {fraidyCatCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={handleSummonStranger}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#141416] text-[10px] font-bold tracking-wider uppercase hover:bg-[#FBBF24] transition-colors cursor-pointer"
+                        <div
+                          className="mt-4 pt-3 border-t border-black/10 flex flex-wrap items-center justify-between gap-3"
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          <UserPlus className="w-3.5 h-3.5" />
-                          Summon Solo Stranger
-                        </button>
-                      )}
-                    </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsCardFlipped(true)}
+                            className="inline-flex items-center gap-1.5 bg-[#EA493A] text-white text-[11px] font-bold tracking-wider uppercase px-5 py-2.5 rounded-full hover:bg-[#141416] transition-colors cursor-pointer"
+                          >
+                            Flip Card &amp; Decide ↻
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFlashCardIdx((prev) => (prev + 1) % NERVE_FLASH_CARDS.length)
+                            }
+                            className="text-[11px] font-semibold tracking-wider uppercase text-black/60 hover:text-[#141416] cursor-pointer"
+                          >
+                            Next Flash Card →
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="text-[10px] font-mono uppercase tracking-widest text-[#FBBF24]">
+                              FLASH CARD FLIPPED · YOUR MOVE
+                            </div>
+                            <div className="text-base sm:text-lg font-semibold text-white">
+                              {selectedLedgePlayer.name}{' '}
+                              <span className="text-xs font-normal text-white/65">
+                                — {selectedLedgePlayer.role}
+                              </span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsCardFlipped(false)}
+                            className="text-[10px] font-semibold uppercase tracking-wider text-white/70 hover:text-white cursor-pointer"
+                          >
+                            ← Flip Back
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handlePlayerDecision(selectedLedgePlayer.id, 'locked');
+                              setIsCardFlipped(false);
+                            }}
+                            className="px-4 py-2.5 rounded-full bg-[#10B981] text-[#111111] text-[10px] font-bold tracking-wider uppercase hover:opacity-90 transition-opacity cursor-pointer"
+                          >
+                            🔥 Lock Now (10%)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handlePlayerDecision(selectedLedgePlayer.id, 'domino');
+                              setIsCardFlipped(false);
+                            }}
+                            className="px-4 py-2.5 rounded-full bg-[#FBBF24] text-[#111111] text-[10px] font-bold tracking-wider uppercase hover:opacity-90 transition-opacity cursor-pointer"
+                          >
+                            🃏 Play Pact Card (If 2+ Go)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handlePlayerDecision(selectedLedgePlayer.id, 'fraidy-cat');
+                              setIsCardFlipped(false);
+                            }}
+                            className="px-4 py-2.5 rounded-full bg-white/10 border border-white/20 text-white text-[10px] font-semibold tracking-wider uppercase hover:bg-[#EA493A] hover:border-[#EA493A] transition-colors cursor-pointer"
+                          >
+                            🐔 Bail Off Ledge
+                          </button>
+
+                          {fraidyCatCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={handleSummonStranger}
+                              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white text-[#141416] text-[10px] font-bold tracking-wider uppercase hover:bg-[#FBBF24] transition-colors cursor-pointer"
+                            >
+                              <UserPlus className="w-3.5 h-3.5" />
+                              Summon Solo Stranger
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -750,7 +853,7 @@ export default function SquadGameArena({
                             )}
                             {player.status === 'domino' && (
                               <span className="inline-block bg-[#FBBF24] text-[#111111] text-[9px] font-bold tracking-[0.12em] px-2.5 py-0.5 rounded-full uppercase">
-                                IF 2+ GO ⚡
+                                PACT CARD 🃏
                               </span>
                             )}
                             {player.status === 'pending' && (
@@ -781,7 +884,7 @@ export default function SquadGameArena({
                             onClick={() => handlePlayerDecision(player.id, 'domino')}
                             className="px-3.5 py-2 rounded-full bg-[#FBBF24]/25 border border-[#FBBF24] text-[#111111] text-[10px] font-bold tracking-wider uppercase hover:bg-[#FBBF24] transition-colors cursor-pointer"
                           >
-                            If 2+ Go ⚡
+                            Play Pact 🃏
                           </button>
                         )}
                         {player.status !== 'fraidy-cat' && (
