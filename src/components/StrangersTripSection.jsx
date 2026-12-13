@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   ArrowUpRight,
+  Calendar,
   Eye,
   EyeOff,
   Gift,
@@ -9,6 +10,7 @@ import {
   RotateCcw,
   Search,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Users,
 } from 'lucide-react';
@@ -24,10 +26,55 @@ import {
 } from '../lib/supabaseBackend';
 
 const TIME_SLOTS = [
-  'This Weekend · Morning Batch',
-  'This Weekend · Sunset Batch',
-  'Next Weekend · Sunrise Crew',
+  'Morning Batch (07:00 AM)',
+  'Sunset Batch (04:30 PM)',
+  'Sunrise Crew (05:30 AM)',
 ];
+
+const GROUP_PREFERENCES = [
+  { id: 'all', label: 'All Vibes / Mixed', vibeTag: 'Mixed Explorer' },
+  { id: 'adrenaline', label: 'Adrenaline Junkies', vibeTag: 'Adrenaline Junkie' },
+  { id: 'creators', label: 'Reel & Photo Creators', vibeTag: 'Reel Creator' },
+  { id: 'chill', label: 'Chill & First-Timers', vibeTag: 'First-Timer' },
+  { id: 'backpackers', label: 'Solo Backpackers', vibeTag: 'Solo Backpacker' },
+  { id: 'women', label: 'Women-Only Crew', vibeTag: 'Women-Only Explorer' },
+];
+
+const formatIsoDate = (date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+const formatDisplayDate = (iso) => {
+  try {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch {
+    return iso;
+  }
+};
+
+const getRollingDateBounds = () => {
+  const today = new Date();
+  const max = new Date(today);
+  max.setMonth(max.getMonth() + 3);
+  const nextWeekend = new Date(today);
+  const day = nextWeekend.getDay();
+  const daysToSat = (6 - day + 7) % 7 || 7;
+  nextWeekend.setDate(nextWeekend.getDate() + daysToSat);
+  const nextMonth = new Date(today);
+  nextMonth.setMonth(nextMonth.getMonth() + 1);
+
+  return {
+    minDate: formatIsoDate(today),
+    maxDate: formatIsoDate(max),
+    weekendDate: formatIsoDate(nextWeekend),
+    nextMonthDate: formatIsoDate(nextMonth),
+  };
+};
 
 const SURPRISE_REWARDS = [
   'Free GoPro POV Jump Video',
@@ -37,28 +84,31 @@ const SURPRISE_REWARDS = [
 ];
 
 const INITIAL_STRANGERS = [
-  { id: 's1', name: 'Aarav (Delhi)', vibe: 'Thrill Seeker', secretBadge: 'sher' },
-  { id: 's2', name: 'Meera (Chandigarh)', vibe: 'First-Timer', secretBadge: 'fraidy-cat' },
-  { id: 's3', name: 'Kabir (Jaipur)', vibe: 'Solo Backpacker', secretBadge: 'kanjoos' },
-  { id: 's4', name: 'Riya (Pune)', vibe: 'Weekend Explorer', secretBadge: 'sher' },
-  { id: 's5', name: 'Dev (Noida)', vibe: 'Adrenaline Junkie', secretBadge: 'fraidy-cat' },
-  { id: 's6', name: 'Sana (Mumbai)', vibe: 'Reel Creator', secretBadge: 'drama' },
-  { id: 's7', name: 'Vikram (Gurgaon)', vibe: 'Calm & Steady', secretBadge: 'sher' },
-  { id: 's8', name: 'Ananya (Dehradun)', vibe: 'Mountain Kid', secretBadge: 'sher' },
-  { id: 's9', name: 'Rohan (Lucknow)', vibe: 'Chill Explorer', secretBadge: 'sher' },
-  { id: 's10', name: 'Tara (Bengaluru)', vibe: 'Solo Flyer', secretBadge: 'sher' },
-  { id: 's11', name: 'Kunal (Indore)', vibe: 'Hype Starter', secretBadge: 'sher' },
-  { id: 's12', name: 'Naina (Ahmedabad)', vibe: 'GoPro Ready', secretBadge: 'sher' },
+  { id: 's1', name: 'Aarav (Delhi)', vibe: 'Thrill Seeker', pref: 'adrenaline', secretBadge: 'sher' },
+  { id: 's2', name: 'Meera (Chandigarh)', vibe: 'First-Timer', pref: 'chill', secretBadge: 'fraidy-cat' },
+  { id: 's3', name: 'Kabir (Jaipur)', vibe: 'Solo Backpacker', pref: 'backpackers', secretBadge: 'kanjoos' },
+  { id: 's4', name: 'Riya (Pune)', vibe: 'Women-Only Crew', pref: 'women', secretBadge: 'sher' },
+  { id: 's5', name: 'Dev (Noida)', vibe: 'Adrenaline Junkie', pref: 'adrenaline', secretBadge: 'fraidy-cat' },
+  { id: 's6', name: 'Sana (Mumbai)', vibe: 'Reel Creator', pref: 'creators', secretBadge: 'drama' },
+  { id: 's7', name: 'Vikram (Gurgaon)', vibe: 'Calm & Steady', pref: 'chill', secretBadge: 'sher' },
+  { id: 's8', name: 'Ananya (Dehradun)', vibe: 'Women-Only Crew', pref: 'women', secretBadge: 'sher' },
+  { id: 's9', name: 'Rohan (Lucknow)', vibe: 'Solo Backpacker', pref: 'backpackers', secretBadge: 'sher' },
+  { id: 's10', name: 'Tara (Bengaluru)', vibe: 'Reel Creator', pref: 'creators', secretBadge: 'sher' },
+  { id: 's11', name: 'Kunal (Indore)', vibe: 'Adrenaline Junkie', pref: 'adrenaline', secretBadge: 'sher' },
+  { id: 's12', name: 'Naina (Ahmedabad)', vibe: 'Women-Only Crew', pref: 'women', secretBadge: 'sher' },
 ];
 
 export default function StrangersTripSection({ onIncrementMetric, onBackHome }) {
+  const dateBounds = useMemo(() => getRollingDateBounds(), []);
   const [selectedMissionId, setSelectedMissionId] = useState(MISSIONS[0].id);
+  const [tripDate, setTripDate] = useState(() => getRollingDateBounds().weekendDate);
   const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
+  const [preference, setPreference] = useState('all');
   const [userName, setUserName] = useState('');
   const [joinedSlots, setJoinedSlots] = useState({});
   const [strangers, setStrangers] = useState(INITIAL_STRANGERS);
 
-  const slotKey = `${selectedMissionId}::${timeSlot}`;
+  const slotKey = `${selectedMissionId}::${tripDate}::${timeSlot}::${preference}`;
   const hasJoined = Boolean(joinedSlots[slotKey]);
 
   // Secret Fraidy-Cat Guess Game
@@ -70,21 +120,30 @@ export default function StrangersTripSection({ onIncrementMetric, onBackHome }) 
   // Post-Trip Strangers Vote
   const [postVotes, setPostVotes] = useState({});
 
+  const remoteSlotTag = `${tripDate}::${timeSlot}::${preference}`;
+
   useEffect(() => {
     let mounted = true;
     setGuessedId(null);
     setRevealResult(null);
+    const defaultFiltered =
+      preference === 'all'
+        ? INITIAL_STRANGERS
+        : INITIAL_STRANGERS.filter(
+            (s) => s.pref === preference || s.secretBadge === 'fraidy-cat'
+          );
+
     Promise.all([
-      fetchStrangerMembersRemote(selectedMissionId, timeSlot),
-      fetchStrangerPostVotesRemote(selectedMissionId, timeSlot),
+      fetchStrangerMembersRemote(selectedMissionId, remoteSlotTag),
+      fetchStrangerPostVotesRemote(selectedMissionId, remoteSlotTag),
     ]).then(([remoteMembers, remoteVotes]) => {
       if (!mounted) return;
       if (remoteMembers && remoteMembers.length > 0) {
         const mergedIds = new Set(remoteMembers.map((m) => m.id));
-        const remainingDefaults = INITIAL_STRANGERS.filter((s) => !mergedIds.has(s.id));
+        const remainingDefaults = defaultFiltered.filter((s) => !mergedIds.has(s.id));
         setStrangers([...remoteMembers, ...remainingDefaults].slice(0, 20));
       } else {
-        setStrangers(INITIAL_STRANGERS);
+        setStrangers(defaultFiltered);
       }
       if (remoteVotes) {
         setPostVotes(remoteVotes);
@@ -93,7 +152,7 @@ export default function StrangersTripSection({ onIncrementMetric, onBackHome }) 
     return () => {
       mounted = false;
     };
-  }, [selectedMissionId, timeSlot]);
+  }, [selectedMissionId, remoteSlotTag, preference]);
 
   const mission = useMemo(
     () => MISSIONS.find((m) => m.id === selectedMissionId) || MISSIONS[0],
@@ -115,23 +174,29 @@ export default function StrangersTripSection({ onIncrementMetric, onBackHome }) 
     if (strangers.length >= 20) return;
 
     if (!hasJoined) {
+      const prefObj = GROUP_PREFERENCES.find((p) => p.id === preference) || GROUP_PREFERENCES[0];
       const newMember = {
         id: `s-you-${Date.now().toString(36)}`,
         name: `${trimmed} (You)`,
-        vibe: 'Matched Solo',
+        vibe: prefObj.vibeTag,
+        pref: preference,
         secretBadge: 'sher',
       };
       setStrangers((prev) => [newMember, ...prev]);
       setJoinedSlots((prev) => ({ ...prev, [slotKey]: true }));
       confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
       onIncrementMetric('squadsLocked');
-      joinStrangerTripRemote(selectedMissionId, timeSlot, newMember);
+      joinStrangerTripRemote(selectedMissionId, remoteSlotTag, newMember);
     }
   };
 
   const handleUndoMatch = () => {
     setStrangers((prev) => prev.filter((s) => !s.id.startsWith('s-you')));
-    setHasJoined(false);
+    setJoinedSlots((prev) => {
+      const next = { ...prev };
+      delete next[slotKey];
+      return next;
+    });
     setGuessedId(null);
     setRevealResult(null);
   };
@@ -149,7 +214,7 @@ export default function StrangersTripSection({ onIncrementMetric, onBackHome }) 
       confetti({ particleCount: 80, spread: 75, origin: { y: 0.65 } });
       recordStrangerGuessRemote({
         missionId: selectedMissionId,
-        timeSlot,
+        timeSlot: remoteSlotTag,
         guesserName: userName.trim() || 'Solo Explorer',
         guessedMemberId: guessedId,
         result: 'won',
@@ -163,10 +228,10 @@ export default function StrangersTripSection({ onIncrementMetric, onBackHome }) 
           s.secretBadge === 'fraidy-cat' ? { ...s, secretBadge: 'sher', clearedTag: true } : s
         )
       );
-      clearFattuTagsRemote(selectedMissionId, timeSlot);
+      clearFattuTagsRemote(selectedMissionId, remoteSlotTag);
       recordStrangerGuessRemote({
         missionId: selectedMissionId,
-        timeSlot,
+        timeSlot: remoteSlotTag,
         guesserName: userName.trim() || 'Solo Explorer',
         guessedMemberId: guessedId,
         result: 'escaped',
@@ -178,7 +243,7 @@ export default function StrangersTripSection({ onIncrementMetric, onBackHome }) 
     setPostVotes((prev) => ({ ...prev, [personId]: badgeId }));
     recordStrangerPostVoteRemote({
       missionId: selectedMissionId,
-      timeSlot,
+      timeSlot: remoteSlotTag,
       targetMemberId: personId,
       badgeId,
     });
@@ -263,6 +328,74 @@ export default function StrangersTripSection({ onIncrementMetric, onBackHome }) 
                 ))}
               </div>
 
+              {/* Pre-Book Date (Rolling up to 3 Months Ahead) */}
+              <div className="mb-5">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-black/60 flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#EA493A]" />
+                    Pre-Book Date (Up to 3 Months)
+                  </label>
+                  <span className="text-[10px] font-medium text-black/45">
+                    Till {formatDisplayDate(dateBounds.maxDate)}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 mb-2.5">
+                  {[
+                    { label: 'This Weekend', val: dateBounds.weekendDate },
+                    { label: 'Next Month', val: dateBounds.nextMonthDate },
+                    { label: '+3 Months', val: dateBounds.maxDate },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => setTripDate(preset.val)}
+                      className={`px-3 py-1.5 rounded-full text-[10px] font-semibold transition-all cursor-pointer border ${
+                        tripDate === preset.val
+                          ? 'bg-[#141416] text-white border-[#141416]'
+                          : 'bg-[#FAF9F6] text-black/70 border-black/10 hover:border-black/30'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                <input
+                  type="date"
+                  min={dateBounds.minDate}
+                  max={dateBounds.maxDate}
+                  value={tripDate}
+                  onChange={(e) => {
+                    if (e.target.value) setTripDate(e.target.value);
+                  }}
+                  className="w-full bg-[#FAF9F6] border border-black/12 rounded-xl px-4 py-2.5 text-xs font-medium text-[#141416] outline-none focus:border-[#141416]"
+                />
+              </div>
+
+              {/* Group Vibe / Preference */}
+              <div className="mb-5">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-black/60 block mb-2">
+                  Group Preference
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {GROUP_PREFERENCES.map((pref) => (
+                    <button
+                      key={pref.id}
+                      type="button"
+                      onClick={() => setPreference(pref.id)}
+                      className={`px-3 py-1.5 rounded-full text-[10px] font-semibold transition-all cursor-pointer border ${
+                        preference === pref.id
+                          ? 'bg-[#141416] text-white border-[#141416]'
+                          : 'bg-[#FAF9F6] text-black/70 border-black/10 hover:border-black/30'
+                      }`}
+                    >
+                      {pref.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Time Window Pills */}
               <label className="text-[11px] font-semibold uppercase tracking-wider text-black/60 block mb-2">
                 Same-Time Batch
@@ -307,7 +440,7 @@ export default function StrangersTripSection({ onIncrementMetric, onBackHome }) 
                       MATCHED · LIVE ✓
                     </div>
                     <span>
-                      <strong>{mission.shortLabel}</strong> ({timeSlot})
+                      <strong>{mission.shortLabel}</strong> · {formatDisplayDate(tripDate)} ({timeSlot})
                     </span>
                   </div>
                   <button
@@ -328,6 +461,10 @@ export default function StrangersTripSection({ onIncrementMetric, onBackHome }) 
                 Book Solo Spot on Bucketlistt
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
+              <div className="mt-2.5 flex items-center justify-center gap-1.5 text-[10px] text-emerald-800 font-medium">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>8-Week Emergency Flexi-Pass · Zero deduction if rescheduled</span>
+              </div>
             </div>
 
             {/* Studio Stone Card: Hidden Badge Radar (NO NAMES REVEALED!) */}
