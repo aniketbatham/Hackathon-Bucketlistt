@@ -1,5 +1,4 @@
-export const BUCKETLISTT_BASE_URL =
-  'https://www.bucketlistt.com/?utm_source=squadbet&utm_medium=web_game&utm_campaign=team_x_thenextbet';
+export const BUCKETLISTT_BASE_URL = 'https://www.bucketlistt.com/';
 
 export const MISSIONS = [
   {
@@ -14,7 +13,7 @@ export const MISSIONS = [
     safetyNote: 'New Zealand-trained jump masters · 100% harness redundancy',
     povHook: '3... 2... 1... BUNGEE! Edge pe khade hoke neeche Ganga dekhna = pure adrenaline.',
     image: '/images/bungee.jpg',
-    bucketlisttUrl: 'https://www.bucketlistt.com/rishikesh/bungee-jumping?utm_source=squadbet&utm_campaign=team_x',
+    bucketlisttUrl: 'https://www.bucketlistt.com/',
     dares: [
       'Record your "aakhri wish" on camera right before stepping on the edge 🎥',
       'Look straight down for 5 full seconds without holding the railing 👀',
@@ -34,7 +33,7 @@ export const MISSIONS = [
     safetyNote: 'Certified river guides · ISO life jackets & helmets',
     povHook: 'Rollercoaster rapid mein jab 6ft ki wave raft ke upar aati hai — sab ek saath chillate hain!',
     image: '/images/rafting.jpg',
-    bucketlisttUrl: 'https://www.bucketlistt.com/rishikesh/river-rafting?utm_source=squadbet&utm_campaign=team_x',
+    bucketlisttUrl: 'https://www.bucketlistt.com/',
     dares: [
       'Sit in the front-most seat through Roller Coaster rapid 🌊',
       'Do the 20ft Ganga cliff jump in one go — no countdown stalling 🪨',
@@ -54,7 +53,7 @@ export const MISSIONS = [
     safetyNote: 'Dual-point Austrian harness · Full lake rescue standby',
     povHook: 'Drop ke baad jab 120 km/h pe Tehri Lake ke upar swing karta hai — hawa ruk jaati hai.',
     image: '/images/swing.jpg',
-    bucketlisttUrl: 'https://www.bucketlistt.com/tehri/giant-swing?utm_source=squadbet&utm_campaign=team_x',
+    bucketlisttUrl: 'https://www.bucketlistt.com/',
     dares: [
       'Take the tandem or solo drop with hands wide open — no grabbing ropes 🙌',
       'Keep eyes open during the entire 100m pendulum drop 👁️',
@@ -74,7 +73,7 @@ export const MISSIONS = [
     safetyNote: 'Licensed tandem pilots · GoPro flight footage included',
     povHook: 'Run 5 steps off the mountain edge and suddenly you are floating above the Himalayas.',
     image: '/images/paragliding.jpg',
-    bucketlisttUrl: 'https://www.bucketlistt.com/bir-billing/paragliding?utm_source=squadbet&utm_campaign=team_x',
+    bucketlisttUrl: 'https://www.bucketlistt.com/',
     dares: [
       'Ask the pilot for mid-air spiral G-force turns 🌀',
       'Film a 10-second roast message from 8,000 ft for friends who flaked 🎥',
@@ -94,7 +93,7 @@ export const MISSIONS = [
     safetyNote: 'Auto-braking pulley tech · Certified mountain crew',
     povHook: 'Misty pine valley ke beech 600 meter hawa mein udna — zero fear, pure cinematic vibe.',
     image: '/images/zipline.jpg',
-    bucketlisttUrl: 'https://www.bucketlistt.com/mussoorie/zipline?utm_source=squadbet&utm_campaign=team_x',
+    bucketlisttUrl: 'https://www.bucketlistt.com/',
     dares: [
       'Go Superman-style or no-hands across the 600m valley 🦸',
       'Race your squad mate on the parallel cable — loser pays dinner 🍽️',
