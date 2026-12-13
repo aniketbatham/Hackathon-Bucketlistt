@@ -56,6 +56,33 @@ const DEFAULT_PLAYERS = [
   { id: 'p4', name: 'Kabir', status: 'fraidy-cat', role: 'Sat This Out', redeemed: false },
 ];
 
+const UPCOMING_HOLIDAYS = [
+  {
+    id: 'xmas',
+    label: 'Christmas Long Weekend',
+    dates: 'Dec 25–27 (Fri–Sun)',
+    leaves: '0 Leaves Needed',
+  },
+  {
+    id: 'newyear',
+    label: 'New Year Weekend',
+    dates: 'Jan 1–3 (Fri–Sun)',
+    leaves: '0 Leaves Needed',
+  },
+  {
+    id: 'sankranti',
+    label: 'Sankranti / Pongal',
+    dates: 'Jan 14–17 (Thu–Sun)',
+    leaves: '1 Leave → 4 Days',
+  },
+  {
+    id: 'republic',
+    label: 'Republic Day Weekend',
+    dates: 'Jan 23–26 (Sat–Tue)',
+    leaves: '1 Leave → 4 Days',
+  },
+];
+
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const generateGroupCode = () => {
   let code = '';
@@ -108,6 +135,16 @@ export default function SquadGameArena({
   const [dominoTriggered, setDominoTriggered] = useState(false);
   const [screamBet, setScreamBet] = useState('Aman');
   const [completedDares, setCompletedDares] = useState([]);
+  const [selectedHolidayId, setSelectedHolidayId] = useState('xmas');
+  const [holidayVoterName, setHolidayVoterName] = useState('');
+  const [holidayVotes, setHolidayVotes] = useState(() => {
+    try {
+      const saved = localStorage.getItem(`squadbet_holiday_votes_${challengeId}`);
+      return saved ? JSON.parse(saved) : { xmas: ['You (Captain)'] };
+    } catch {
+      return { xmas: ['You (Captain)'] };
+    }
+  });
   // Per-tag ballots: { [badgeId]: { [voterId]: targetPlayerId } }
   // Starts empty (neutral) — 1 person can cast at most 1 vote per tag across the squad.
   const [tagBallots, setTagBallots] = useState(() => {
@@ -203,6 +240,9 @@ export default function SquadGameArena({
         }
         if (Array.isArray(remote.roastVotes?.__customBadges)) {
           setSquadBadges([...ROAST_BADGES, ...remote.roastVotes.__customBadges]);
+        }
+        if (remote.roastVotes?.__holidayVotes) {
+          setHolidayVotes(remote.roastVotes.__holidayVotes);
         }
       });
     } catch {
@@ -337,7 +377,12 @@ export default function SquadGameArena({
       players,
       screamBet,
       completedDares,
-      roastVotes: { ...roastVotes, __ballots: tagBallots, __customBadges: customBadges },
+      roastVotes: {
+        ...roastVotes,
+        __ballots: tagBallots,
+        __customBadges: customBadges,
+        __holidayVotes: holidayVotes,
+      },
     });
   }, [
     challengeId,
@@ -349,7 +394,49 @@ export default function SquadGameArena({
     roastVotes,
     tagBallots,
     squadBadges,
+    holidayVotes,
   ]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        `squadbet_holiday_votes_${challengeId}`,
+        JSON.stringify(holidayVotes)
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [challengeId, holidayVotes]);
+
+  const leadingHoliday = useMemo(() => {
+    let best = UPCOMING_HOLIDAYS[0];
+    let maxCount = -1;
+    UPCOMING_HOLIDAYS.forEach((h) => {
+      const count = (holidayVotes[h.id] || []).length;
+      if (count > maxCount) {
+        maxCount = count;
+        best = h;
+      }
+    });
+    return { ...best, count: Math.max(maxCount, 0) };
+  }, [holidayVotes]);
+
+  const handleVoteHoliday = (e) => {
+    e.preventDefault();
+    const activePlayer = players.find((p) => p.id === myVoterId);
+    const voter = (holidayVoterName.trim() || activePlayer?.name || 'You').slice(0, 32);
+    setHolidayVotes((prev) => {
+      const current = prev[selectedHolidayId] || [];
+      const exists = current.some((n) => n.toLowerCase() === voter.toLowerCase());
+      if (exists) return prev;
+      return {
+        ...prev,
+        [selectedHolidayId]: [...current, voter],
+      };
+    });
+    setHolidayVoterName('');
+    confetti({ particleCount: 28, spread: 55, origin: { y: 0.72 } });
+  };
 
   const mission = useMemo(
     () => MISSIONS.find((m) => m.id === selectedMissionId) || MISSIONS[0],
@@ -514,6 +601,9 @@ export default function SquadGameArena({
       if (Array.isArray(remote.roastVotes?.__customBadges)) {
         setSquadBadges([...ROAST_BADGES, ...remote.roastVotes.__customBadges]);
       }
+      if (remote.roastVotes?.__holidayVotes) {
+        setHolidayVotes(remote.roastVotes.__holidayVotes);
+      }
       setSyncStatus('Synced!');
     } else {
       setSyncStatus('Saved locally');
@@ -533,9 +623,9 @@ export default function SquadGameArena({
       .filter((p) => p.status === 'pending' || p.status === 'domino')
       .map((p) => p.name)
       .join(', ');
-    const text = `🔥 ${squadName} pushed you onto the ${mission.title} Ledge!\nJoin on Bucketlistt using Group Code: *${challengeId}*\nStill on the edge: ${
-      pendingNames || 'Everyone not locked yet!'
-    }`;
+    const text = `Bro we've been saying "next month pakka" since 2023 😅\n\n🔥 *${squadName}* checked *${mission.title}* (₹${mission.totalPrice}/head · 10% Lock = ₹${mission.lockPrice}) & pulled the Next 4 Holidays Poll!\n📅 Leading Window: *${leadingHoliday.label}* (${leadingHoliday.dates} · ${leadingHoliday.leaves})\n🔑 Join on Bucketlistt using Group Code: *${challengeId}*\n⏳ Still on the edge: ${
+      pendingNames || 'Everyone locked in!'
+    }\n👉 ${window.location.origin}/?code=${challengeId}`;
     onIncrementMetric('cardsShared');
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   };
@@ -1176,8 +1266,93 @@ export default function SquadGameArena({
                 </div>
               </div>
 
-              {/* Clean Studio Share Actions */}
-              <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                {/* Next 4 Holidays Poll (No more "Kab chalein?") */}
+                <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-white border border-black/10 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-[#EA493A] block">
+                        NEXT 4 HOLIDAYS POLL · PICK A LONG WEEKEND
+                      </span>
+                      <div className="text-xs font-medium text-[#141416] mt-0.5">
+                        🔥 Leading Window:{' '}
+                        <span className="font-semibold">{leadingHoliday.label}</span>{' '}
+                        <span className="text-black/50">
+                          ({leadingHoliday.count} {leadingHoliday.count === 1 ? 'vote' : 'votes'})
+                        </span>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FAF9F6] border border-black/10 text-black/60">
+                      ₹{mission.totalPrice}/head
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {UPCOMING_HOLIDAYS.map((h) => {
+                      const voters = holidayVotes[h.id] || [];
+                      const isSelected = selectedHolidayId === h.id;
+                      return (
+                        <button
+                          key={h.id}
+                          type="button"
+                          onClick={() => setSelectedHolidayId(h.id)}
+                          className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#141416] text-white border-[#141416]'
+                              : 'bg-[#FAF9F6] text-[#141416] border-black/10 hover:border-black/30'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold">{h.label}</span>
+                            <span
+                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                                isSelected
+                                  ? 'bg-[#EA493A] text-white'
+                                  : 'bg-black/5 text-black/70'
+                              }`}
+                            >
+                              {voters.length} In
+                            </span>
+                          </div>
+                          <div
+                            className={`text-[10px] mt-1 ${
+                              isSelected ? 'text-white/75' : 'text-black/55'
+                            }`}
+                          >
+                            {h.dates} · <span className="font-semibold">{h.leaves}</span>
+                          </div>
+                          {voters.length > 0 && (
+                            <div
+                              className={`text-[10px] mt-1.5 truncate ${
+                                isSelected ? 'text-emerald-300' : 'text-emerald-700'
+                              }`}
+                            >
+                              ✓ {voters.join(', ')}
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <form onSubmit={handleVoteHoliday} className="flex gap-2 pt-1">
+                    <input
+                      type="text"
+                      placeholder="Your name to vote on selected weekend..."
+                      value={holidayVoterName}
+                      onChange={(e) => setHolidayVoterName(e.target.value)}
+                      className="flex-1 bg-[#FAF9F6] border border-black/10 rounded-full px-4 py-2 text-xs text-[#141416] placeholder:text-black/40 outline-none focus:border-[#141416]"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-full bg-[#EA493A] text-white text-[10px] font-semibold tracking-wider uppercase hover:bg-[#141416] transition-colors cursor-pointer shrink-0"
+                    >
+                      Vote In ✓
+                    </button>
+                  </form>
+                </div>
+
+                {/* Clean Studio Share Actions */}
+                <div className="mt-5 flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={handleWhatsAppChallenge}
                   className="flex-1 py-3.5 px-6 rounded-full bg-[#141416] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-[#EA493A] transition-colors cursor-pointer"
