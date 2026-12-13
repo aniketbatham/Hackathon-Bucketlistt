@@ -13,6 +13,7 @@ export const supabase = isSupabaseReady
   : null;
 
 const METRIC_COLUMN_MAP = {
+  siteVisits: 'site_visits',
   challengesCreated: 'challenges_created',
   squadsLocked: 'squads_locked',
   bucketlisttClicks: 'bucketlistt_clicks',
@@ -30,10 +31,11 @@ export async function fetchCampaignMetrics() {
 
     if (error || !data) return null;
     return {
-      challengesCreated: data.challenges_created,
-      squadsLocked: data.squads_locked,
-      bucketlisttClicks: data.bucketlistt_clicks,
-      cardsShared: data.cards_shared,
+      siteVisits: data.site_visits ?? 0,
+      challengesCreated: data.challenges_created ?? 0,
+      squadsLocked: data.squads_locked ?? 0,
+      bucketlisttClicks: data.bucketlistt_clicks ?? 0,
+      cardsShared: data.cards_shared ?? 0,
     };
   } catch {
     return null;
@@ -43,19 +45,24 @@ export async function fetchCampaignMetrics() {
 export async function syncCampaignMetric(key, updatedMetrics) {
   if (!supabase || !METRIC_COLUMN_MAP[key]) return;
   try {
-    await supabase
+    const basePayload = {
+      id: 'global',
+      challenges_created: updatedMetrics.challengesCreated,
+      squads_locked: updatedMetrics.squadsLocked,
+      bucketlistt_clicks: updatedMetrics.bucketlisttClicks,
+      cards_shared: updatedMetrics.cardsShared,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await supabase
       .from('campaign_metrics')
       .upsert(
-        {
-          id: 'global',
-          challenges_created: updatedMetrics.challengesCreated,
-          squads_locked: updatedMetrics.squadsLocked,
-          bucketlistt_clicks: updatedMetrics.bucketlisttClicks,
-          cards_shared: updatedMetrics.cardsShared,
-          updated_at: new Date().toISOString(),
-        },
+        { ...basePayload, site_visits: updatedMetrics.siteVisits ?? 0 },
         { onConflict: 'id' }
       );
+    // Fallback if site_visits column doesn't exist yet in Supabase schema
+    if (error && key !== 'siteVisits') {
+      await supabase.from('campaign_metrics').upsert(basePayload, { onConflict: 'id' });
+    }
   } catch {
     // Fallback to localStorage already handled in App.jsx
   }

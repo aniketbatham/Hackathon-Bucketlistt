@@ -45,7 +45,7 @@ export default function HeroSection({ onStartChallenge }) {
       id="hero-section"
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setMouseOffset({ x: 0, y: 0 })}
-      className="relative w-full min-h-[105vh] bg-[#1E2A38] overflow-hidden flex flex-col justify-center select-none"
+      className="relative w-full min-h-[100dvh] sm:min-h-[105vh] bg-[#1E2A38] overflow-hidden flex flex-col justify-center select-none"
     >
       {/* Interactive 3D Perspective Camera Wrapper + Continuous Drone Glide */}
       <div
@@ -97,7 +97,7 @@ export default function HeroSection({ onStartChallenge }) {
 
       {/* Floating Parallax Card 1 (Glassmorphic frame) */}
       <div
-        className="absolute left-[4%] sm:left-[6%] top-[24%] sm:top-[22%] w-[132px] sm:w-[198px] md:w-[228px] aspect-[3/4] rounded-2xl p-1.5 bg-white/15 backdrop-blur-xl border border-white/25 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] z-10 animate-float-slow"
+        className="absolute left-[4%] sm:left-[6%] top-[16%] sm:top-[22%] w-[108px] sm:w-[198px] md:w-[228px] aspect-[3/4] rounded-2xl p-1 sm:p-1.5 bg-white/15 backdrop-blur-xl border border-white/25 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] z-10 animate-float-slow"
         style={{ transform: `translate3d(0, ${-slowDrift}px, 0)` }}
       >
         <div className="relative w-full h-full rounded-xl overflow-hidden">
@@ -118,7 +118,7 @@ export default function HeroSection({ onStartChallenge }) {
 
       {/* Floating Parallax Card 2 (Glassmorphic frame) */}
       <div
-        className="absolute left-[11%] sm:left-[14%] bottom-[12%] sm:bottom-[10%] w-[158px] sm:w-[238px] md:w-[268px] aspect-[4/3] rounded-2xl p-1.5 bg-white/15 backdrop-blur-xl border border-white/25 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] z-30 animate-float-delayed"
+        className="absolute left-[6%] sm:left-[14%] bottom-[14%] sm:bottom-[10%] w-[132px] sm:w-[238px] md:w-[268px] aspect-[4/3] rounded-2xl p-1 sm:p-1.5 bg-white/15 backdrop-blur-xl border border-white/25 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] z-30 animate-float-delayed"
         style={{ transform: `translate3d(0, ${-fastDrift * 0.7}px, 0)` }}
       >
         <div className="relative w-full h-full rounded-xl overflow-hidden">
@@ -139,7 +139,7 @@ export default function HeroSection({ onStartChallenge }) {
 
       {/* Floating Parallax Card 3 (Glassmorphic frame) */}
       <div
-        className="absolute right-[8%] sm:right-[14%] top-[44%] sm:top-[42%] w-[142px] sm:w-[218px] md:w-[248px] aspect-[4/4] rounded-2xl p-1.5 bg-white/15 backdrop-blur-xl border border-white/25 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.24)] z-30 animate-float-slow"
+        className="absolute right-[4%] sm:right-[14%] top-[20%] sm:top-[42%] w-[116px] sm:w-[218px] md:w-[248px] aspect-[4/4] rounded-2xl p-1 sm:p-1.5 bg-white/15 backdrop-blur-xl border border-white/25 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.24)] z-30 animate-float-slow"
         style={{ transform: `translate3d(0, ${-medDrift}px, 0)` }}
       >
         <div className="relative w-full h-full rounded-xl overflow-hidden">

@@ -753,7 +753,7 @@ export default function SquadGameArena({
           </div>
 
           {/* Minimal Studio Pill Switcher */}
-          <div className="inline-flex bg-[#EAE7E1] p-1 rounded-full self-start">
+          <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto bg-[#EAE7E1] p-1 rounded-2xl sm:rounded-full self-start gap-1">
             {[
               { id: 'level1', label: '01 · Fraidy-Cat Dare' },
               { id: 'level2', label: '02 · Live Dares' },
@@ -762,7 +762,7 @@ export default function SquadGameArena({
               <button
                 key={tab.id}
                 onClick={() => onChangeTab(tab.id)}
-                className={`px-4 sm:px-5 py-2.5 rounded-full text-[11px] font-semibold tracking-[0.06em] uppercase transition-all cursor-pointer ${
+                className={`px-2 sm:px-5 py-2.5 rounded-xl sm:rounded-full text-[10px] sm:text-[11px] font-semibold tracking-[0.04em] sm:tracking-[0.06em] uppercase transition-all cursor-pointer text-center leading-tight ${
                   activeTab === tab.id
                     ? 'bg-[#141416] text-white shadow-sm'
                     : 'text-black/60 hover:text-[#141416]'
@@ -926,7 +926,7 @@ export default function SquadGameArena({
                     <input
                       value={squadName}
                       onChange={(e) => setSquadName(e.target.value)}
-                      className="text-2xl sm:text-3xl font-normal tracking-[-0.02em] bg-transparent border-b border-transparent hover:border-black/20 focus:border-[#141416] outline-none mt-1 w-64"
+                      className="text-2xl sm:text-3xl font-normal tracking-[-0.02em] bg-transparent border-b border-transparent hover:border-black/20 focus:border-[#141416] outline-none mt-1 w-full sm:w-64"
                     />
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -1479,7 +1479,7 @@ export default function SquadGameArena({
                                       setShowEmojiPicker(false);
                                       setEmojiSearch('');
                                     }}
-                                    className={`h-8 rounded-lg text-lg flex items-center justify-center cursor-pointer transition-all hover:scale-115 hover:bg-[#F7F6F2] ${
+                                    className={`h-9 sm:h-8 rounded-lg text-lg flex items-center justify-center cursor-pointer transition-all hover:scale-115 hover:bg-[#F7F6F2] ${
                                       customTagEmoji === item.e
                                         ? 'bg-[#141416] ring-2 ring-[#EA493A]'
                                         : ''

@@ -12,14 +12,18 @@ import { ArrowUpRight } from 'lucide-react';
 import { fetchCampaignMetrics, syncCampaignMetric } from './lib/supabaseBackend';
 
 const INITIAL_METRICS = {
-  challengesCreated: 14,
-  squadsLocked: 42,
-  bucketlisttClicks: 19,
-  cardsShared: 27,
+  siteVisits: 0,
+  challengesCreated: 0,
+  squadsLocked: 0,
+  bucketlisttClicks: 0,
+  cardsShared: 0,
 };
 
 export default function App() {
   const [activePage, setActivePage] = useState(() => {
+    if (window.location.hash === '#admin' || new URLSearchParams(window.location.search).get('admin') === '1') {
+      return 'admin';
+    }
     if (window.location.hash === '#strangers') return 'strangers';
     return 'home';
   });
@@ -37,13 +41,34 @@ export default function App() {
   useEffect(() => {
     let mounted = true;
     fetchCampaignMetrics().then((remote) => {
-      if (mounted && remote) {
-        setMetrics(remote);
+      if (!mounted) return;
+      const base = remote || INITIAL_METRICS;
+      try {
+        if (!sessionStorage.getItem('bl_session_visited_v1')) {
+          sessionStorage.setItem('bl_session_visited_v1', '1');
+          const updated = { ...base, siteVisits: (base.siteVisits || 0) + 1 };
+          setMetrics(updated);
+          syncCampaignMetric('siteVisits', updated);
+          return;
+        }
+      } catch {
+        // Ignore sessionStorage errors
       }
+      if (remote) setMetrics(remote);
     });
     return () => {
       mounted = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === '#admin') setActivePage('admin');
+      else if (window.location.hash === '#strangers') setActivePage('strangers');
+      else setActivePage('home');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   useEffect(() => {
@@ -120,7 +145,93 @@ export default function App() {
         onTrackBucketlistt={() => incrementMetric('bucketlisttClicks')}
       />
 
-      {activePage === 'strangers' ? (
+      {activePage === 'admin' ? (
+        <main className="min-h-screen bg-[#111111] text-white pt-28 pb-20 px-5 sm:px-10">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
+              <div>
+                <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#EA493A] block">
+                  OWNER ONLY · HIDDEN ANALYTICS
+                </span>
+                <h1 className="text-3xl sm:text-4xl font-normal tracking-tight mt-1">
+                  Bucketlist0 Traffic &amp; Redirects
+                </h1>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleNavigatePage('home')}
+                className="px-5 py-2.5 rounded-full bg-white text-[#111111] text-xs font-semibold uppercase tracking-wider hover:bg-[#EA493A] hover:text-white transition-colors cursor-pointer"
+              >
+                ← Back to Site
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <div className="text-[10px] uppercase tracking-widest text-white/50 font-semibold">
+                  Total Website Visits
+                </div>
+                <div className="text-4xl font-bold mt-2">{metrics.siteVisits || 0}</div>
+                <div className="text-xs text-white/50 mt-1">Sessions on bucketlist0</div>
+              </div>
+
+              <div className="bg-white/5 border border-[#34D399]/30 rounded-2xl p-6">
+                <div className="text-[10px] uppercase tracking-widest text-[#34D399] font-semibold">
+                  Sent to Bucketlistt.com
+                </div>
+                <div className="text-4xl font-bold text-[#34D399] mt-2">
+                  {metrics.bucketlisttClicks || 0}
+                </div>
+                <div className="text-xs text-white/50 mt-1">
+                  UTM-tagged clicks to main site
+                </div>
+              </div>
+
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <div className="text-[10px] uppercase tracking-widest text-[#FBBF24] font-semibold">
+                  Redirect Rate
+                </div>
+                <div className="text-4xl font-bold text-[#FBBF24] mt-2">
+                  {metrics.siteVisits > 0
+                    ? `${Math.round(((metrics.bucketlisttClicks || 0) / metrics.siteVisits) * 100)}%`
+                    : '0%'}
+                </div>
+                <div className="text-xs text-white/50 mt-1">Visitors who clicked Book</div>
+              </div>
+
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <div className="text-[10px] uppercase tracking-widest text-white/50 font-semibold">
+                  Squad Challenges Created
+                </div>
+                <div className="text-3xl font-bold mt-2">{metrics.challengesCreated || 0}</div>
+              </div>
+
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <div className="text-[10px] uppercase tracking-widest text-white/50 font-semibold">
+                  Players Locked / Matched
+                </div>
+                <div className="text-3xl font-bold mt-2">{metrics.squadsLocked || 0}</div>
+              </div>
+
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <div className="text-[10px] uppercase tracking-widest text-white/50 font-semibold">
+                  IG / WhatsApp Shares
+                </div>
+                <div className="text-3xl font-bold mt-2">{metrics.cardsShared || 0}</div>
+              </div>
+            </div>
+
+            <div className="mt-8 bg-white/5 border border-white/10 rounded-2xl p-5 text-xs text-white/70 leading-relaxed">
+              <strong className="text-white">Pro Tip:</strong> All booking links now pass{' '}
+              <code className="text-[#EA493A]">?utm_source=bucketlist0&amp;utm_medium=referral</code>{' '}
+              so the main <strong>bucketlistt.com</strong> Google Analytics also records every
+              visitor sent from here. For global multi-user counts here, ensure Supabase{' '}
+              <code>campaign_metrics</code> has the <code>site_visits</code> column (or check
+              Vercel Analytics in your Vercel dashboard).
+            </div>
+          </div>
+        </main>
+      ) : activePage === 'strangers' ? (
         <main>
           <StrangersTripSection
             onIncrementMetric={incrementMetric}
@@ -168,10 +279,6 @@ export default function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            <div className="text-xs text-white/60">
-              <strong className="text-white">{metrics.bucketlisttClicks}</strong> Bucketlistt Clicks ·{' '}
-              <strong className="text-white">{metrics.squadsLocked}</strong> Players Locked
-            </div>
             <a
               href={BUCKETLISTT_BASE_URL}
               target="_blank"

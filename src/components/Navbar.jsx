@@ -36,7 +36,7 @@ export default function Navbar({
   };
 
   const pillClass = (isActive) =>
-    `inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase px-4 py-2.5 rounded-full border shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA493A]/50 ${
+    `items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase px-4 py-2.5 rounded-full border shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA493A]/50 whitespace-nowrap ${
       isActive
         ? 'bg-[#141416] text-white border-[#141416] hover:bg-[#EA493A] hover:border-[#EA493A]'
         : 'bg-white/90 backdrop-blur-md text-[#141416] border-black/10 hover:bg-[#EA493A] hover:text-white hover:border-[#EA493A]'
@@ -44,15 +44,15 @@ export default function Navbar({
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 px-5 sm:px-8 py-5 flex items-center justify-between pointer-events-none">
+      <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-between pointer-events-none">
         {/* Top-left Official Bucketlistt Wordmark (White over Hero, Charcoal over White sections for WCAG AAA) */}
         <button
           onClick={() => scrollToSection('hero-section')}
           aria-label="Bucketlistt Home"
-          className="pointer-events-auto flex items-center group cursor-pointer transition-transform hover:scale-105 active:scale-95 pt-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded-lg"
+          className="pointer-events-auto flex items-center group cursor-pointer transition-transform hover:scale-105 active:scale-95 pt-1.5 sm:pt-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded-lg"
         >
           <span
-            className={`text-[30px] sm:text-[36px] font-normal tracking-[-0.04em] leading-none inline-flex items-baseline select-none transition-colors duration-300 ${
+            className={`text-[26px] sm:text-[36px] font-normal tracking-[-0.04em] leading-none inline-flex items-baseline select-none transition-colors duration-300 ${
               activePage === 'strangers' || overLightBg
                 ? 'text-[#141416]'
                 : 'text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]'
@@ -98,7 +98,7 @@ export default function Navbar({
                 onOpenGame('level1');
               }
             }}
-            className={`hidden sm:inline-flex ${pillClass(
+            className={`hidden md:inline-flex ${pillClass(
               activePage === 'home' && activeNav === 'fraidy-cat'
             )}`}
           >
@@ -134,9 +134,50 @@ export default function Navbar({
         </div>
       </header>
 
+      {/* Mobile Thumb-Friendly Bottom Quick Switcher (hidden on md+ desktop) */}
+      {!menuOpen && (
+        <div className="md:hidden fixed bottom-4 inset-x-4 z-40 flex justify-center pointer-events-none">
+          <div className="pointer-events-auto flex items-center gap-1.5 bg-[#141416]/92 backdrop-blur-xl text-white p-1.5 rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.28)] border border-white/15">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveNav('fraidy-cat');
+                if (activePage !== 'home') {
+                  onNavigatePage('home', 'game-arena-section');
+                } else {
+                  onOpenGame('level1');
+                }
+              }}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-semibold tracking-wider uppercase transition-colors cursor-pointer ${
+                activePage === 'home'
+                  ? 'bg-[#EA493A] text-white'
+                  : 'text-white/80 hover:text-white'
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5" />
+              Play
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveNav('strangers');
+                onNavigatePage('strangers');
+              }}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-semibold tracking-wider uppercase transition-colors cursor-pointer ${
+                activePage === 'strangers'
+                  ? 'bg-white text-[#141416]'
+                  : 'text-white/80 hover:text-white'
+              }`}
+            >
+              Strangers Trip
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Fullscreen Editorial Navigation & Judge Metrics Drawer */}
       {menuOpen && (
-        <div className="fixed inset-0 z-40 bg-[#111111]/95 backdrop-blur-xl text-white flex flex-col justify-between p-6 sm:p-12 animate-fadeIn">
+        <div className="fixed inset-0 z-40 bg-[#111111]/95 backdrop-blur-xl text-white flex flex-col justify-between p-6 sm:p-12 overflow-y-auto animate-fadeIn">
           <div className="pt-16 max-w-4xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-10">
             <nav className="flex flex-col gap-4">
               <p className="text-[11px] tracking-[0.2em] uppercase text-white/40 mb-1">
@@ -168,34 +209,19 @@ export default function Navbar({
               </button>
             </nav>
 
-            {/* Live Impact Numbers (For Judges & Bucketlistt) */}
-            <div className="bg-white/5 border border-white/10 rounded-3xl p-6 flex flex-col justify-between">
+            {/* Bucketlistt Official Experience Card (No internal metrics shown to users) */}
+            <div className="bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <p className="text-[11px] tracking-[0.2em] uppercase text-[#FF3B30] font-semibold mb-4">
-                  LIVE IMPACT TRACKER (REAL-TIME)
+                <p className="text-[11px] tracking-[0.2em] uppercase text-[#EA493A] font-semibold mb-3">
+                  BUCKETLISTT ADVENTURES
                 </p>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-white/5 rounded-2xl p-4">
-                    <div className="text-2xl sm:text-3xl font-bold">{metrics.challengesCreated}</div>
-                    <div className="text-xs text-white/60 mt-1">Challenges Thrown</div>
-                  </div>
-                  <div className="bg-white/5 rounded-2xl p-4">
-                    <div className="text-2xl sm:text-3xl font-bold">{metrics.squadsLocked}</div>
-                    <div className="text-xs text-white/60 mt-1">Players Locked In</div>
-                  </div>
-                  <div className="bg-white/5 rounded-2xl p-4">
-                    <div className="text-2xl sm:text-3xl font-bold text-[#34D399]">
-                      {metrics.bucketlisttClicks}
-                    </div>
-                    <div className="text-xs text-white/60 mt-1">Bucketlistt Click-Throughs</div>
-                  </div>
-                  <div className="bg-white/5 rounded-2xl p-4">
-                    <div className="text-2xl sm:text-3xl font-bold text-[#FBBF24]">
-                      {metrics.cardsShared}
-                    </div>
-                    <div className="text-xs text-white/60 mt-1">IG / WA Roasts Shared</div>
-                  </div>
-                </div>
+                <h3 className="text-2xl sm:text-3xl font-light tracking-tight text-white leading-snug">
+                  Turn group plans into real adventures.
+                </h3>
+                <p className="text-xs sm:text-sm text-white/60 mt-3 leading-relaxed">
+                  Challenge your squad with zero sign-up, join a Strangers Mystery Trip, or book
+                  directly on Bucketlistt with our 8-Week Emergency Flexi-Pass.
+                </p>
               </div>
 
               <a
@@ -205,7 +231,7 @@ export default function Navbar({
                 onClick={onTrackBucketlistt}
                 className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-white text-[#111111] font-semibold text-xs tracking-[0.1em] uppercase px-5 py-3.5 rounded-full hover:bg-[#FF3B30] hover:text-white transition-colors"
               >
-                Visit Bucketlistt.com (Team X Tag)
+                Visit Bucketlistt.com
                 <ArrowUpRight className="w-4 h-4" />
               </a>
             </div>
