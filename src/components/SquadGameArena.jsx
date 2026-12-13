@@ -628,18 +628,32 @@ export default function SquadGameArena({
                 </div>
               </div>
 
-              {/* Direct Bucketlistt CTA */}
-              <div className="p-6 sm:p-7 pt-0">
-                <button
-                  onClick={handleBookBucketlistt}
-                  className="w-full py-4 rounded-full bg-[#EA493A] text-white font-semibold text-[11px] tracking-[0.12em] uppercase flex items-center justify-center gap-2 hover:bg-[#141416] transition-colors cursor-pointer"
-                >
-                  Book {lockedCount} Squad Slots on Bucketlistt
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
-                <p className="text-[10px] text-center text-black/45 mt-2.5 tracking-wide">
-                  {lockedCount} locked · {pendingCount} pending · Opens bucketlistt.com
-                </p>
+              {/* Direct Bucketlistt CTA + 8-Week Emergency Flexi-Pass */}
+              <div className="p-6 sm:p-7 pt-0 space-y-4">
+                <div className="rounded-xl bg-[#ECFDF5] border border-emerald-200 p-3.5 flex items-start gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  <div className="text-[11px] leading-relaxed text-emerald-950">
+                    <div className="font-bold uppercase tracking-wider text-[10px] text-emerald-800">
+                      8-Week Emergency Flexi-Pass · Zero Deduction
+                    </div>
+                    <span className="text-emerald-900/85">
+                      Sudden emergency? Your pre-booked Bucketlistt amount stays <strong>100% safe</strong> — reschedule anytime within <strong>8 weeks</strong> at zero cancellation loss.
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <button
+                    onClick={handleBookBucketlistt}
+                    className="w-full py-4 rounded-full bg-[#EA493A] text-white font-semibold text-[11px] tracking-[0.12em] uppercase flex items-center justify-center gap-2 hover:bg-[#141416] transition-colors cursor-pointer"
+                  >
+                    Book {lockedCount} Squad Slots on Bucketlistt
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
+                  <p className="text-[10px] text-center text-black/45 mt-2.5 tracking-wide">
+                    {lockedCount} locked · {pendingCount} pending · 8-week free reschedule included
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -1311,6 +1325,12 @@ export default function SquadGameArena({
                 <ShieldCheck className="w-5 h-5 text-[#141416] shrink-0 mt-0.5" />
                 <div className="text-xs text-black/80">
                   <strong>100% Certified Safety:</strong> {mission.safetyNote}
+                </div>
+              </div>
+              <div className="mt-2.5 bg-[#ECFDF5] border border-emerald-200 rounded-xl p-3.5 flex items-start gap-2.5">
+                <Clock className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                <div className="text-xs text-emerald-950">
+                  <strong>8-Week Emergency Flexi-Pass:</strong> Can&apos;t make it due to an emergency? Your pre-booking never gets deducted — go anytime within 8 weeks.
                 </div>
               </div>
               <button
