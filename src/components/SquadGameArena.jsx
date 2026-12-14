@@ -171,6 +171,7 @@ export default function SquadGameArena({
     }
   });
   const [copiedInviteId, setCopiedInviteId] = useState(null);
+  const [igShareStatus, setIgShareStatus] = useState('');
 
   // User-Created Custom Tags (Suggested + Squad Custom Tags)
   const [squadBadges, setSquadBadges] = useState(() => {
@@ -795,6 +796,76 @@ export default function SquadGameArena({
   const handleDownloadPoster = () => {
     onIncrementMetric('cardsShared');
     downloadStoryPoster({ squadName, mission, players, votes: roastVotes, badges: squadBadges });
+  };
+
+  const buildRoastShareText = () => {
+    const lines = players.slice(0, 6).map((p) => {
+      const bId = roastVotes[p.id];
+      const b = squadBadges.find((x) => x.id === bId);
+      return `• ${p.name}: ${b ? `${b.emoji} ${b.label}` : 'Awaiting Squad Vote'}`;
+    });
+    const shareUrl = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(
+      challengeId
+    )}`;
+    return `🔥 ${squadName} — ${mission.shortLabel} Post-Trip Verdict!\n${lines.join(
+      '\n'
+    )}\n\nTag @bucketlistt · Group Code: ${challengeId}\nJoin or challenge your squad: ${shareUrl}`;
+  };
+
+  const handleShareRoastSocial = async (platform) => {
+    const text = buildRoastShareText();
+    const shareUrl = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(
+      challengeId
+    )}`;
+    onIncrementMetric('cardsShared');
+
+    if (platform === 'whatsapp') {
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    if (platform === 'x') {
+      window.open(
+        `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+      return;
+    }
+
+    if (platform === 'telegram') {
+      window.open(
+        `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+      return;
+    }
+
+    if (platform === 'instagram') {
+      // Download 9:16 Story PNG + copy caption + open Instagram / native share sheet on mobile
+      downloadStoryPoster({ squadName, mission, players, votes: roastVotes, badges: squadBadges });
+      try {
+        await navigator.clipboard?.writeText(text);
+      } catch {
+        // Ignore clipboard errors
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${squadName} — @bucketlistt Verdict`,
+            text,
+            url: shareUrl,
+          });
+          return;
+        } catch {
+          // Fall back to opening Instagram
+        }
+      }
+      setIgShareStatus('Story Card downloaded & caption copied!');
+      setTimeout(() => setIgShareStatus(''), 3000);
+      window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
+    }
   };
 
   const handleAddCustomTag = (e) => {
@@ -1944,6 +2015,48 @@ export default function SquadGameArena({
                   <Download className="w-3.5 h-3.5" />
                   Download 9:16 IG Story Card
                 </button>
+
+                {/* 1-Click Direct Social & Group Advertising Share */}
+                <div className="bg-white/80 border border-black/10 rounded-2xl p-3 space-y-2">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-black/55 text-center">
+                    1-Click Share to Groups &amp; Socials
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleShareRoastSocial('whatsapp')}
+                      className="py-2 px-2.5 rounded-xl bg-[#25D366] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
+                    >
+                      WhatsApp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleShareRoastSocial('instagram')}
+                      className="py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
+                    >
+                      Instagram
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleShareRoastSocial('x')}
+                      className="py-2 px-2.5 rounded-xl bg-[#141416] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-85 transition-opacity cursor-pointer text-center"
+                    >
+                      X / Twitter
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleShareRoastSocial('telegram')}
+                      className="py-2 px-2.5 rounded-xl bg-[#229ED9] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
+                    >
+                      Telegram
+                    </button>
+                  </div>
+                  {igShareStatus && (
+                    <div className="text-[10px] font-semibold text-emerald-700 text-center">
+                      {igShareStatus}
+                    </div>
+                  )}
+                </div>
 
                 <button
                   onClick={handleBookBucketlistt}
