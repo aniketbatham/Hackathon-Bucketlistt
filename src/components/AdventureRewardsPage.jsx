@@ -19,7 +19,6 @@ import {
   createRewardSubmission,
   fetchRewardSubmissions,
   isSupabaseReady,
-  updateRewardSubmissionStatus,
 } from '../lib/supabaseBackend';
 import { BUCKETLISTT_BASE_URL } from '../data/missions';
 import ReelGalleryRing from './ReelGalleryRing';
@@ -199,7 +198,6 @@ export default function AdventureRewardsPage({ onBackHome }) {
   const [submissions, setSubmissions] = useState([]);
   const [storageSource, setStorageSource] = useState(isSupabaseReady ? 'supabase' : 'local');
   const [openFaq, setOpenFaq] = useState(0);
-  const [adminMode, setAdminMode] = useState(false);
   const [selectedTierId, setSelectedTierId] = useState('tier-1m');
 
   const [form, setForm] = useState({
@@ -218,7 +216,6 @@ export default function AdventureRewardsPage({ onBackHome }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedRecord, setSubmittedRecord] = useState(null);
-  const [reviewNotes, setReviewNotes] = useState({});
 
   useEffect(() => {
     let mounted = true;
@@ -341,17 +338,6 @@ export default function AdventureRewardsPage({ onBackHome }) {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleAdminStatusChange = async (id, nextStatus) => {
-    const note = reviewNotes[id] ?? '';
-    setSubmissions((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, status: nextStatus, reviewerNote: note } : item
-      )
-    );
-    const { source } = await updateRewardSubmissionStatus(id, nextStatus, note);
-    setStorageSource(source);
   };
 
   return (
@@ -814,17 +800,6 @@ export default function AdventureRewardsPage({ onBackHome }) {
                   </span>
                   <h3 className="text-lg font-medium">Submitted Adventures</h3>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setAdminMode((prev) => !prev)}
-                  className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-wider uppercase border cursor-pointer transition-colors ${
-                    adminMode
-                      ? 'bg-[#EA493A] text-white border-[#EA493A]'
-                      : 'bg-[#FAF9F6] text-[#141416] border-black/15 hover:border-black/40'
-                  }`}
-                >
-                  {adminMode ? 'Admin: ON' : 'Admin Review'}
-                </button>
               </div>
 
               <div className="mt-4 space-y-3 max-h-[520px] overflow-y-auto pr-1">
@@ -874,36 +849,6 @@ export default function AdventureRewardsPage({ onBackHome }) {
                           <span className="text-black/55">Proof: {item.proofName}</span>
                         )}
                       </div>
-
-                      {adminMode && (
-                        <div className="pt-2 border-t border-black/10 space-y-2">
-                          <input
-                            type="text"
-                            placeholder="Manual audit note..."
-                            value={reviewNotes[item.id] ?? item.reviewerNote ?? ''}
-                            onChange={(e) =>
-                              setReviewNotes((prev) => ({ ...prev, [item.id]: e.target.value }))
-                            }
-                            className="w-full bg-white border border-black/10 rounded-lg px-3 py-1.5 text-xs outline-none"
-                          />
-                          <div className="flex flex-wrap gap-1.5">
-                            {['Pending', 'Under Review', 'Approved', 'Rejected'].map((st) => (
-                              <button
-                                key={st}
-                                type="button"
-                                onClick={() => handleAdminStatusChange(item.id, st)}
-                                className={`px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase border cursor-pointer transition-colors ${
-                                  item.status === st
-                                    ? 'bg-[#141416] text-white border-[#141416]'
-                                    : 'bg-white text-black/70 border-black/15'
-                                }`}
-                              >
-                                {st}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
                     </div>
                   );
                 })}

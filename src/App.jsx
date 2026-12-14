@@ -10,7 +10,12 @@ import AdventureRewardsPage from './components/AdventureRewardsPage';
 import ReelGalleryRing from './components/ReelGalleryRing';
 import { BUCKETLISTT_BASE_URL } from './data/missions';
 import { ArrowUpRight } from 'lucide-react';
-import { fetchCampaignMetrics, syncCampaignMetric } from './lib/supabaseBackend';
+import {
+  fetchCampaignMetrics,
+  fetchRewardSubmissions,
+  syncCampaignMetric,
+  updateRewardSubmissionStatus,
+} from './lib/supabaseBackend';
 
 const INITIAL_METRICS = {
   siteVisits: 0,
@@ -31,6 +36,8 @@ export default function App() {
   });
   const [selectedMissionId, setSelectedMissionId] = useState('rishikesh-bungee');
   const [activeTab, setActiveTab] = useState('level1');
+  const [adminRewards, setAdminRewards] = useState([]);
+  const [adminNotes, setAdminNotes] = useState({});
   const [metrics, setMetrics] = useState(() => {
     try {
       const saved = localStorage.getItem('squadbet_metrics_v1');
@@ -62,6 +69,23 @@ export default function App() {
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (activePage !== 'admin') return;
+    fetchRewardSubmissions().then(({ items }) => {
+      setAdminRewards(items || []);
+    });
+  }, [activePage]);
+
+  const handleAdminRewardStatus = async (id, nextStatus) => {
+    const note = adminNotes[id] ?? '';
+    setAdminRewards((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, status: nextStatus, reviewerNote: note } : item
+      )
+    );
+    await updateRewardSubmissionStatus(id, nextStatus, note);
+  };
 
   useEffect(() => {
     const onHashChange = () => {
@@ -236,6 +260,77 @@ export default function App() {
               visitor sent from here. For global multi-user counts here, ensure Supabase{' '}
               <code>campaign_metrics</code> has the <code>site_visits</code> column (or check
               Vercel Analytics in your Vercel dashboard).
+            </div>
+
+            {/* Private Admin Rewards Verification Queue */}
+            <div className="mt-10 pt-8 border-t border-white/10">
+              <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#EA493A] block">
+                ADMIN ONLY · ADVENTURE REWARDS QUEUE ({adminRewards.length})
+              </span>
+              <h2 className="text-2xl font-normal tracking-tight mt-1 mb-5">
+                Review &amp; Approve Submitted Reels
+              </h2>
+
+              <div className="space-y-3">
+                {adminRewards.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-5 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-semibold">{item.videoTitle}</div>
+                        <div className="text-xs text-white/60 mt-0.5">
+                          {item.fullName} ({item.email}) · {item.platform} ·{' '}
+                          <strong className="text-white">
+                            {Number(item.viewsCount || 0).toLocaleString()}
+                          </strong>{' '}
+                          views
+                        </div>
+                        <a
+                          href={item.videoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-[#EA493A] hover:underline mt-1"
+                        >
+                          Watch Submitted Video <ArrowUpRight className="w-3 h-3" />
+                        </a>
+                      </div>
+                      <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/10 text-white">
+                        {item.status}
+                      </span>
+                    </div>
+
+                    <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="Manual audit note..."
+                        value={adminNotes[item.id] ?? item.reviewerNote ?? ''}
+                        onChange={(e) =>
+                          setAdminNotes((prev) => ({ ...prev, [item.id]: e.target.value }))
+                        }
+                        className="flex-1 bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/40 outline-none"
+                      />
+                      <div className="flex flex-wrap gap-1.5">
+                        {['Pending', 'Under Review', 'Approved', 'Rejected'].map((st) => (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() => handleAdminRewardStatus(item.id, st)}
+                            className={`px-3 py-1.5 rounded-full text-[10px] font-semibold uppercase cursor-pointer transition-colors border ${
+                              item.status === st
+                                ? 'bg-[#EA493A] text-white border-[#EA493A]'
+                                : 'bg-white/5 text-white/75 border-white/15 hover:bg-white/15'
+                            }`}
+                          >
+                            {st}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </main>
