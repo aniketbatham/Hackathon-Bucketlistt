@@ -19,6 +19,7 @@ import {
 import { MISSIONS, ROAST_BADGES } from '../data/missions';
 import { WHATSAPP_EMOJI_CATEGORIES } from '../data/whatsappEmojis';
 import { downloadStoryPoster, generateStoryPosterBlob } from '../utils/posterGenerator';
+import SocialShareMarquee from './SocialShareMarquee';
 import {
   fetchSquadChallengeRemote,
   saveSquadChallengeRemote,
@@ -1575,75 +1576,17 @@ export default function SquadGameArena({
                     </button>
                   </div>
 
-                  {/* 1-Tap Popular Social & Reel Share Strip */}
-                  <div className="bg-white border border-black/10 rounded-2xl p-3 space-y-2">
-                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-black/55 text-center">
-                      1-Tap Share &amp; Make Reels Across Apps
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleShareChallengeSocial('instagram')}
-                        className="py-2 px-2 rounded-xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
-                      >
-                        Instagram Reels
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleShareChallengeSocial('youtube')}
-                        className="py-2 px-2 rounded-xl bg-[#FF0000] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
-                      >
-                        YT Shorts
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleShareChallengeSocial('snapchat')}
-                        className="py-2 px-2 rounded-xl bg-[#FFFC00] text-[#111111] text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
-                      >
-                        Snapchat
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleShareChallengeSocial('telegram')}
-                        className="py-2 px-2 rounded-xl bg-[#229ED9] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
-                      >
-                        Telegram
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleShareChallengeSocial('facebook')}
-                        className="py-2 px-2 rounded-xl bg-[#1877F2] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
-                      >
-                        Facebook
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleShareChallengeSocial('x')}
-                        className="py-2 px-2 rounded-xl bg-[#141416] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-85 transition-opacity cursor-pointer"
-                      >
-                        X / Twitter
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleShareChallengeSocial('whatsapp')}
-                        className="py-2 px-2 rounded-xl bg-[#25D366] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
-                      >
-                        WhatsApp
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleShareChallengeSocial('copy')}
-                        className="py-2 px-2 rounded-xl bg-[#EAE7E1] text-[#141416] text-[10px] font-bold uppercase tracking-wider hover:bg-black/15 transition-colors cursor-pointer"
-                      >
-                        Copy Link
-                      </button>
-                    </div>
-                    {igShareStatus && (
-                      <div className="text-[10px] font-semibold text-emerald-700 text-center">
-                        {igShareStatus}
-                      </div>
-                    )}
-                  </div>
+                  {/* 1-Tap Popular Social & Reel Logo Loop */}
+                  <SocialShareMarquee
+                    title="1-Tap Share & Make Reels Across Apps"
+                    onShare={handleShareChallengeSocial}
+                    extraAction={{
+                      id: 'copy',
+                      label: 'Copy Link',
+                      onClick: () => handleShareChallengeSocial('copy'),
+                    }}
+                    statusText={igShareStatus}
+                  />
                 </div>
             </div>
           </div>
@@ -2223,75 +2166,17 @@ export default function SquadGameArena({
                   Post Team Badge Card (Image + Caption)
                 </button>
 
-                {/* 1-Click Direct Social & Group Advertising Share */}
-                <div className="bg-white/80 border border-black/10 rounded-2xl p-3 space-y-2">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-black/55 text-center">
-                    1-Click Share to Groups &amp; Socials
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleShareRoastSocial('whatsapp')}
-                      className="py-2 px-2 rounded-xl bg-[#25D366] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
-                    >
-                      WhatsApp
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleShareRoastSocial('instagram')}
-                      className="py-2 px-2 rounded-xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
-                    >
-                      Instagram
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleShareRoastSocial('youtube')}
-                      className="py-2 px-2 rounded-xl bg-[#FF0000] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
-                    >
-                      YT Shorts
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleShareRoastSocial('snapchat')}
-                      className="py-2 px-2 rounded-xl bg-[#FFFC00] text-[#111111] text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
-                    >
-                      Snapchat
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleShareRoastSocial('facebook')}
-                      className="py-2 px-2 rounded-xl bg-[#1877F2] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
-                    >
-                      Facebook
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleShareRoastSocial('x')}
-                      className="py-2 px-2 rounded-xl bg-[#141416] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-85 transition-opacity cursor-pointer text-center"
-                    >
-                      X / Twitter
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleShareRoastSocial('telegram')}
-                      className="py-2 px-2 rounded-xl bg-[#229ED9] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
-                    >
-                      Telegram
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadPoster}
-                      className="py-2 px-2 rounded-xl bg-[#EAE7E1] text-[#141416] text-[10px] font-bold uppercase tracking-wider hover:bg-black/15 transition-colors cursor-pointer text-center"
-                    >
-                      Save PNG
-                    </button>
-                  </div>
-                  {igShareStatus && (
-                    <div className="text-[10px] font-semibold text-emerald-700 text-center">
-                      {igShareStatus}
-                    </div>
-                  )}
-                </div>
+                {/* 1-Click Direct Social & Group Advertising Logo Loop */}
+                <SocialShareMarquee
+                  title="1-Click Share to Groups & Socials"
+                  onShare={handleShareRoastSocial}
+                  extraAction={{
+                    id: 'save',
+                    label: 'Save PNG',
+                    onClick: handleDownloadPoster,
+                  }}
+                  statusText={igShareStatus}
+                />
 
                 <button
                   onClick={handleBookBucketlistt}
