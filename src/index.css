@@ -37,6 +37,29 @@
   will-change: transform;
 }
 
+@keyframes snakeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-snake-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+  will-change: transform;
+}
+
+.animate-snake-right {
+  display: flex;
+  width: max-content;
+  animation: snakeRight 32s linear infinite;
+  will-change: transform;
+}
+
 @keyframes floatSlow {
   0%, 100% {
     transform: translate3d(0, 0px, 0);

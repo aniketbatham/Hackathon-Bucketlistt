@@ -102,6 +102,7 @@ export default function ReelGalleryRing({
 }) {
   const [angle, setAngle] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [snakeHover, setSnakeHover] = useState(false);
   const [selectedReel, setSelectedReel] = useState(null);
   const draggingRef = useRef(false);
   const lastXRef = useRef(0);
@@ -170,7 +171,101 @@ export default function ReelGalleryRing({
         </p>
       </div>
 
-      {/* True 3D Cylindrical Gallery Ring */}
+      {!showViews ? (
+        /* 2-Row Infinite Snake Loop (Front Page: Top Row -> Left, Bottom Row -> Right) */
+        <div
+          className="relative w-full"
+          onMouseEnter={() => setSnakeHover(true)}
+          onMouseLeave={() => setSnakeHover(false)}
+        >
+          <div className="relative overflow-hidden space-y-5">
+            {/* Soft White Edge Fades */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-24 bg-gradient-to-r from-white to-transparent z-10" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-24 bg-gradient-to-l from-white to-transparent z-10" />
+
+            {/* Row 1: Moves Left */}
+            <div>
+              <div
+                className="animate-snake-left gap-4 sm:gap-5 px-2"
+                style={{
+                  animationPlayState: snakeHover ? 'paused' : 'running',
+                }}
+              >
+                {[...SQUAD_REELS.slice(0, 5), ...SQUAD_REELS.slice(0, 5)].map((reel, idx) => (
+                  <div
+                    key={`row1-${reel.id}-${idx}`}
+                    onClick={() => setSelectedReel(reel)}
+                    className="relative w-[220px] sm:w-[270px] h-[270px] sm:h-[320px] shrink-0 rounded-2xl overflow-hidden bg-[#EAE7E1] border border-black/10 shadow-[0_12px_30px_rgba(0,0,0,0.08)] cursor-pointer group"
+                  >
+                    <img
+                      src={reel.image}
+                      alt={reel.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      draggable={false}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-[#141416] text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
+                      {reel.city}
+                    </div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md text-[#141416] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-[#EA493A] group-hover:text-white transition-all">
+                        <Play className="w-4 h-4 fill-current ml-0.5" />
+                      </div>
+                    </div>
+                    <div className="absolute bottom-3 inset-x-3 text-white">
+                      <div className="text-xs font-semibold leading-tight line-clamp-1">
+                        {reel.title}
+                      </div>
+                      <div className="text-[10px] text-white/75 mt-0.5">{reel.creator}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Row 2: Moves Right (Opposite Direction) */}
+            <div>
+              <div
+                className="animate-snake-right gap-4 sm:gap-5 px-2"
+                style={{
+                  animationPlayState: snakeHover ? 'paused' : 'running',
+                }}
+              >
+                {[...SQUAD_REELS.slice(5, 10), ...SQUAD_REELS.slice(5, 10)].map((reel, idx) => (
+                  <div
+                    key={`row2-${reel.id}-${idx}`}
+                    onClick={() => setSelectedReel(reel)}
+                    className="relative w-[220px] sm:w-[270px] h-[270px] sm:h-[320px] shrink-0 rounded-2xl overflow-hidden bg-[#EAE7E1] border border-black/10 shadow-[0_12px_30px_rgba(0,0,0,0.08)] cursor-pointer group"
+                  >
+                    <img
+                      src={reel.image}
+                      alt={reel.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      draggable={false}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-[#141416] text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
+                      {reel.city}
+                    </div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md text-[#141416] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-[#EA493A] group-hover:text-white transition-all">
+                        <Play className="w-4 h-4 fill-current ml-0.5" />
+                      </div>
+                    </div>
+                    <div className="absolute bottom-3 inset-x-3 text-white">
+                      <div className="text-xs font-semibold leading-tight line-clamp-1">
+                        {reel.title}
+                      </div>
+                      <div className="text-[10px] text-white/75 mt-0.5">{reel.creator}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+      /* True 3D Cylindrical Gallery Ring (Rewards Page with Views) */
       <div
         className="relative w-full h-[330px] sm:h-[400px] flex items-center justify-center cursor-grab active:cursor-grabbing"
         style={{ perspective: '1350px' }}
@@ -247,6 +342,7 @@ export default function ReelGalleryRing({
           })}
         </div>
       </div>
+      )}
 
       {/* Caption Below Ring */}
       <div className="max-w-2xl mx-auto text-center px-5 mt-12 sm:mt-16">
