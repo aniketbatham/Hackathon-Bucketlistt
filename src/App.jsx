@@ -6,6 +6,7 @@ import MissionsShowcase from './components/MissionsShowcase';
 import RoastWallSection from './components/RoastWallSection';
 import SquadGameArena from './components/SquadGameArena';
 import StrangersTripSection from './components/StrangersTripSection';
+import AdventureRewardsPage from './components/AdventureRewardsPage';
 import ReelGalleryRing from './components/ReelGalleryRing';
 import { BUCKETLISTT_BASE_URL } from './data/missions';
 import { ArrowUpRight } from 'lucide-react';
@@ -24,6 +25,7 @@ export default function App() {
     if (window.location.hash === '#admin' || new URLSearchParams(window.location.search).get('admin') === '1') {
       return 'admin';
     }
+    if (window.location.hash === '#rewards') return 'rewards';
     if (window.location.hash === '#strangers') return 'strangers';
     return 'home';
   });
@@ -64,6 +66,7 @@ export default function App() {
   useEffect(() => {
     const onHashChange = () => {
       if (window.location.hash === '#admin') setActivePage('admin');
+      else if (window.location.hash === '#rewards') setActivePage('rewards');
       else if (window.location.hash === '#strangers') setActivePage('strangers');
       else setActivePage('home');
     };
@@ -92,12 +95,17 @@ export default function App() {
 
   const handleNavigatePage = useCallback((page, targetSectionId = null) => {
     setActivePage(page);
+    if (page === 'rewards') {
+      window.location.hash = '#rewards';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if (page === 'strangers') {
       window.location.hash = '#strangers';
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    if (window.location.hash === '#strangers') {
+    if (window.location.hash === '#rewards' || window.location.hash === '#strangers' || window.location.hash === '#admin') {
       history.replaceState(null, '', window.location.pathname);
     }
     requestAnimationFrame(() => {
@@ -230,6 +238,10 @@ export default function App() {
               Vercel Analytics in your Vercel dashboard).
             </div>
           </div>
+        </main>
+      ) : activePage === 'rewards' ? (
+        <main>
+          <AdventureRewardsPage onBackHome={() => handleNavigatePage('home')} />
         </main>
       ) : activePage === 'strangers' ? (
         <main>

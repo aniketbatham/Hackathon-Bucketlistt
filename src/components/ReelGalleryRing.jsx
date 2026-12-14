@@ -8,6 +8,7 @@ const SQUAD_REELS = [
     title: '83m Rishikesh Bungee Freefall',
     creator: '@aarav.explores',
     city: 'Rishikesh, UK',
+    views: '4.6M Views',
     image: '/images/bungee.jpg',
     hook: '“3... 2... 1... and straight into the Himalayan gorge.”',
   },
@@ -16,6 +17,7 @@ const SQUAD_REELS = [
     title: 'Ganga Grade III+ Rapids POV',
     creator: '@meera.trails',
     city: 'Rishikesh, UK',
+    views: '3.8M Views',
     image: '/images/rafting.jpg',
     hook: '“When the 6ft Rollercoaster wave hit our whole raft.”',
   },
@@ -24,6 +26,7 @@ const SQUAD_REELS = [
     title: 'Flying Above Clouds at 8,000ft',
     creator: '@kabir.flies',
     city: 'Bir Billing, HP',
+    views: '3.1M Views',
     image: '/images/paragliding.jpg',
     hook: '“Five steps off the ridge and pure silence above the Himalayas.”',
   },
@@ -32,6 +35,7 @@ const SQUAD_REELS = [
     title: '120 km/h Tehri Giant Swing',
     creator: '@rohan.adrenaline',
     city: 'Tehri Lake, UK',
+    views: '2.4M Views',
     image: '/images/swing.jpg',
     hook: '“That 1-second weightless drop over emerald water.”',
   },
@@ -40,6 +44,7 @@ const SQUAD_REELS = [
     title: '600m Misty Pine Zipline',
     creator: '@zoya.wander',
     city: 'Mussoorie, UK',
+    views: '1.9M Views',
     image: '/images/zipline.jpg',
     hook: '“Gliding across two mountain peaks at 70 km/h.”',
   },
@@ -48,6 +53,7 @@ const SQUAD_REELS = [
     title: '20ft Ganga Cliff Jump Dare',
     creator: '@dev.unfiltered',
     city: 'Rishikesh, UK',
+    views: '1.6M Views',
     image: '/images/rafting.jpg',
     hook: '“No countdown, no hesitation — whole squad jumped together.”',
   },
@@ -56,6 +62,7 @@ const SQUAD_REELS = [
     title: 'First-Time Bungee Reaction',
     creator: '@ananya.reels',
     city: 'Rishikesh, UK',
+    views: '1.4M Views',
     image: '/images/bungee.jpg',
     hook: '“Went from terrified on the platform to booking the next trip.”',
   },
@@ -64,6 +71,7 @@ const SQUAD_REELS = [
     title: 'Bir Sunset Tandem Spiral',
     creator: '@vikram.vlogs',
     city: 'Bir Billing, HP',
+    views: '1.3M Views',
     image: '/images/paragliding.jpg',
     hook: '“Golden hour spirals above the Kangra valley.”',
   },
@@ -72,6 +80,7 @@ const SQUAD_REELS = [
     title: 'Tehri Lake Canyon Tandem',
     creator: '@tara.travels',
     city: 'Tehri, UK',
+    views: '1.2M Views',
     image: '/images/swing.jpg',
     hook: '“Best friends screaming at the exact same second.”',
   },
@@ -80,12 +89,17 @@ const SQUAD_REELS = [
     title: 'Pine Valley Sky Crossing',
     creator: '@kunal.roams',
     city: 'Mussoorie, UK',
+    views: '1.1M Views',
     image: '/images/zipline.jpg',
     hook: '“Zero flaking — booked and flown in one weekend.”',
   },
 ];
 
-export default function ReelGalleryRing({ onStartChallenge }) {
+export default function ReelGalleryRing({
+  onStartChallenge,
+  showViews = false,
+  onSubmitClick,
+}) {
   const [angle, setAngle] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [selectedReel, setSelectedReel] = useState(null);
@@ -136,13 +150,23 @@ export default function ReelGalleryRing({ onStartChallenge }) {
       {/* Header above the 3D Gallery Ring */}
       <div className="max-w-4xl mx-auto text-center px-5 mb-6 sm:mb-10">
         <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C93325] block mb-3">
-          REAL SQUAD MOMENTS · BUCKETLISTT
+          {showViews ? 'ADVENTURE REWARDS · 1M+ VIEWS CHALLENGE' : 'REAL SQUAD MOMENTS · BUCKETLISTT'}
         </span>
         <h2 className="text-4xl sm:text-5xl font-normal tracking-[-0.03em] leading-[1.05]">
-          Trips That <span className="text-black/40">Actually Happened.</span>
+          {showViews ? (
+            <>
+              Turn Your Adventures <span className="text-black/40">Into Rewards.</span>
+            </>
+          ) : (
+            <>
+              Trips That <span className="text-black/40">Actually Happened.</span>
+            </>
+          )}
         </h2>
         <p className="text-xs sm:text-sm text-black/65 mt-3 max-w-xl mx-auto leading-relaxed">
-          Real friend groups who beat the group chat, locked their slots, and lived the thrill.
+          {showViews
+            ? 'Hit 1M+ genuine views & tag @bucketlistt. Top 7 creators every month unlock 1 free adventure + a surprise reward.'
+            : 'Real friend groups who beat the group chat, locked their slots, and lived the thrill.'}
         </p>
       </div>
 
@@ -193,9 +217,15 @@ export default function ReelGalleryRing({ onStartChallenge }) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
 
-                {/* Top City Pill (No Views!) */}
-                <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-md text-[#141416] text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
-                  {reel.city}
+                {/* Top Pill: Views on Rewards page, City on Main page */}
+                <div
+                  className={`absolute top-2.5 left-2.5 backdrop-blur-md text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm ${
+                    showViews
+                      ? 'bg-[#141416]/90 text-white'
+                      : 'bg-white/95 text-[#141416]'
+                  }`}
+                >
+                  {showViews ? `🔥 ${reel.views}` : reel.city}
                 </div>
 
                 {/* Center Play Icon */}
@@ -231,10 +261,10 @@ export default function ReelGalleryRing({ onStartChallenge }) {
         <div className="mt-5">
           <button
             type="button"
-            onClick={onStartChallenge}
+            onClick={showViews && onSubmitClick ? onSubmitClick : onStartChallenge}
             className="inline-flex items-center gap-2 bg-[#141416] text-white text-[11px] font-semibold tracking-[0.1em] uppercase px-6 py-3 rounded-full hover:bg-[#EA493A] transition-colors cursor-pointer"
           >
-            Start Your Fraidy-Cat Challenge →
+            {showViews ? 'Submit Your Adventure →' : 'Start Your Fraidy-Cat Challenge →'}
           </button>
         </div>
       </div>
@@ -257,7 +287,7 @@ export default function ReelGalleryRing({ onStartChallenge }) {
                 <X className="w-4 h-4" />
               </button>
               <div className="absolute bottom-3.5 left-3.5 bg-white/95 text-[#141416] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                {selectedReel.city}
+                {showViews ? `${selectedReel.views} · ${selectedReel.city}` : selectedReel.city}
               </div>
             </div>
             <div className="p-6">

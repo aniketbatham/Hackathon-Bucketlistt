@@ -53,7 +53,7 @@ export default function Navbar({
         >
           <span
             className={`text-[26px] sm:text-[36px] font-normal tracking-[-0.04em] leading-none inline-flex items-baseline select-none transition-colors duration-300 ${
-              activePage === 'strangers' || overLightBg
+              activePage === 'rewards' || activePage === 'strangers' || overLightBg
                 ? 'text-[#141416]'
                 : 'text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]'
             }`}
@@ -64,7 +64,7 @@ export default function Navbar({
               <svg
                 viewBox="0 0 28 20"
                 className={`absolute -top-[10px] sm:-top-[12px] left-1/2 -translate-x-1/2 w-[18px] sm:w-[22px] h-auto pointer-events-none transition-colors duration-300 ${
-                  activePage === 'strangers' || overLightBg
+                  activePage === 'rewards' || activePage === 'strangers' || overLightBg
                     ? 'text-[#D93829]'
                     : 'text-white'
                 }`}
@@ -118,6 +118,17 @@ export default function Navbar({
           </button>
 
           <button
+            onClick={() => {
+              setActiveNav('rewards');
+              setMenuOpen(false);
+              onNavigatePage('rewards');
+            }}
+            className={`hidden md:inline-flex ${pillClass(activePage === 'rewards')}`}
+          >
+            Rewards
+          </button>
+
+          <button
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="Toggle Navigation Menu"
             className="w-11 h-11 rounded-full bg-white shadow-[0_4px_20px_rgba(0,0,0,0.10)] border border-black/5 flex flex-col items-center justify-center gap-[5px] cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95"
@@ -163,13 +174,27 @@ export default function Navbar({
                 setActiveNav('strangers');
                 onNavigatePage('strangers');
               }}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-semibold tracking-wider uppercase transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-semibold tracking-wider uppercase transition-colors cursor-pointer ${
                 activePage === 'strangers'
                   ? 'bg-white text-[#141416]'
                   : 'text-white/80 hover:text-white'
               }`}
             >
-              Strangers Trip
+              Strangers
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveNav('rewards');
+                onNavigatePage('rewards');
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-semibold tracking-wider uppercase transition-colors cursor-pointer ${
+                activePage === 'rewards'
+                  ? 'bg-white text-[#141416]'
+                  : 'text-white/80 hover:text-white'
+              }`}
+            >
+              Rewards
             </button>
           </div>
         </div>
@@ -206,6 +231,15 @@ export default function Navbar({
                 className="text-left text-2xl sm:text-4xl font-light tracking-tight text-white/85 hover:text-white hover:translate-x-2 transition-all cursor-pointer"
               >
                 06 — Strangers Mystery Trip
+              </button>
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  onNavigatePage('rewards');
+                }}
+                className="text-left text-2xl sm:text-4xl font-light tracking-tight text-[#EA493A] hover:text-white hover:translate-x-2 transition-all cursor-pointer"
+              >
+                07 — Adventure Rewards
               </button>
             </nav>
 
