@@ -260,8 +260,6 @@ export default function Navbar({
 
               <a
                 href={BUCKETLISTT_BASE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
                 onClick={onTrackBucketlistt}
                 className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-white text-[#111111] font-semibold text-xs tracking-[0.1em] uppercase px-5 py-3.5 rounded-full hover:bg-[#FF3B30] hover:text-white transition-colors"
               >

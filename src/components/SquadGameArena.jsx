@@ -790,7 +790,89 @@ export default function SquadGameArena({
 
   const handleBookBucketlistt = () => {
     onIncrementMetric('bucketlisttClicks');
-    window.open(mission.bucketlisttUrl, '_blank', 'noopener,noreferrer');
+    window.location.assign(mission.bucketlisttUrl);
+  };
+
+  const handleShareChallengeSocial = async (platform) => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(
+      challengeId
+    )}`;
+    const pendingNames = players
+      .filter((p) => p.status === 'pending' || p.status === 'domino')
+      .map((p) => p.name)
+      .join(', ');
+    const text = `🔥 ${squadName} challenged you to ${mission.title}!\nJoin on Bucketlistt with Group Code: ${challengeId}\nStill on the edge: ${
+      pendingNames || 'Everyone not locked yet!'
+    }\nTag @bucketlistt · ${shareUrl}`;
+    onIncrementMetric('cardsShared');
+
+    if (platform === 'whatsapp') {
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (platform === 'telegram') {
+      window.open(
+        `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+      return;
+    }
+    if (platform === 'x') {
+      window.open(
+        `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+      return;
+    }
+    if (platform === 'facebook') {
+      window.open(
+        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+          shareUrl
+        )}&quote=${encodeURIComponent(text)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+      return;
+    }
+    if (platform === 'instagram' || platform === 'youtube' || platform === 'snapchat') {
+      try {
+        await navigator.clipboard?.writeText(text);
+      } catch {
+        // Ignore clipboard errors
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${squadName} — ${mission.shortLabel}`,
+            text,
+            url: shareUrl,
+          });
+          return;
+        } catch {
+          // Fall back to opening platform
+        }
+      }
+      const targetUrls = {
+        instagram: 'https://www.instagram.com/',
+        youtube: 'https://www.youtube.com/shorts',
+        snapchat: 'https://www.snapchat.com/',
+      };
+      setIgShareStatus(`Caption & link copied for ${platform.toUpperCase()}!`);
+      setTimeout(() => setIgShareStatus(''), 3000);
+      window.open(targetUrls[platform], '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (platform === 'copy') {
+      try {
+        await navigator.clipboard?.writeText(text);
+        setIgShareStatus('Challenge link & caption copied!');
+        setTimeout(() => setIgShareStatus(''), 2500);
+      } catch {
+        // Ignore
+      }
+    }
   };
 
   const handleDownloadPoster = () => {
@@ -836,6 +918,41 @@ export default function SquadGameArena({
     if (platform === 'telegram') {
       window.open(
         `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+      return;
+    }
+
+    if (platform === 'facebook') {
+      window.open(
+        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+          shareUrl
+        )}&quote=${encodeURIComponent(text)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+      return;
+    }
+
+    if (platform === 'youtube' || platform === 'snapchat') {
+      try {
+        await navigator.clipboard?.writeText(text);
+      } catch {
+        // Ignore clipboard errors
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `${squadName} — @bucketlistt`, text, url: shareUrl });
+          return;
+        } catch {
+          // Fall back
+        }
+      }
+      setIgShareStatus(`Reel caption & @bucketlistt tag copied for ${platform.toUpperCase()}!`);
+      setTimeout(() => setIgShareStatus(''), 3000);
+      window.open(
+        platform === 'youtube' ? 'https://www.youtube.com/shorts' : 'https://www.snapchat.com/',
         '_blank',
         'noopener,noreferrer'
       );
@@ -1423,22 +1540,94 @@ export default function SquadGameArena({
                 </div>
 
                 {/* Clean Studio Share Actions */}
-                <div className="mt-5 flex flex-col sm:flex-row gap-3">
-                <button
-                  onClick={handleWhatsAppChallenge}
-                  className="flex-1 py-3.5 px-6 rounded-full bg-[#141416] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-[#EA493A] transition-colors cursor-pointer"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  Send Fraidy-Cat Dare on WhatsApp
-                </button>
-                <button
-                  onClick={handleCopyCode}
-                  className="py-3.5 px-6 rounded-full bg-[#EAE7E1] text-[#141416] font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-black/10 transition-colors cursor-pointer"
-                >
-                  {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copiedCode ? `Copied ${challengeId}` : `Copy Code (${challengeId})`}
-                </button>
-              </div>
+                <div className="mt-5 space-y-3">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <button
+                      onClick={handleWhatsAppChallenge}
+                      className="flex-1 py-3.5 px-6 rounded-full bg-[#141416] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-[#EA493A] transition-colors cursor-pointer"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      Send Fraidy-Cat Dare on WhatsApp
+                    </button>
+                    <button
+                      onClick={handleCopyCode}
+                      className="py-3.5 px-6 rounded-full bg-[#EAE7E1] text-[#141416] font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-black/10 transition-colors cursor-pointer"
+                    >
+                      {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedCode ? `Copied ${challengeId}` : `Copy Code (${challengeId})`}
+                    </button>
+                  </div>
+
+                  {/* 1-Tap Popular Social & Reel Share Strip */}
+                  <div className="bg-white border border-black/10 rounded-2xl p-3 space-y-2">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-black/55 text-center">
+                      1-Tap Share &amp; Make Reels Across Apps
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleShareChallengeSocial('instagram')}
+                        className="py-2 px-2 rounded-xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
+                      >
+                        Instagram Reels
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleShareChallengeSocial('youtube')}
+                        className="py-2 px-2 rounded-xl bg-[#FF0000] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
+                      >
+                        YT Shorts
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleShareChallengeSocial('snapchat')}
+                        className="py-2 px-2 rounded-xl bg-[#FFFC00] text-[#111111] text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
+                      >
+                        Snapchat
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleShareChallengeSocial('telegram')}
+                        className="py-2 px-2 rounded-xl bg-[#229ED9] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
+                      >
+                        Telegram
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleShareChallengeSocial('facebook')}
+                        className="py-2 px-2 rounded-xl bg-[#1877F2] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
+                      >
+                        Facebook
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleShareChallengeSocial('x')}
+                        className="py-2 px-2 rounded-xl bg-[#141416] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-85 transition-opacity cursor-pointer"
+                      >
+                        X / Twitter
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleShareChallengeSocial('whatsapp')}
+                        className="py-2 px-2 rounded-xl bg-[#25D366] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
+                      >
+                        WhatsApp
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleShareChallengeSocial('copy')}
+                        className="py-2 px-2 rounded-xl bg-[#EAE7E1] text-[#141416] text-[10px] font-bold uppercase tracking-wider hover:bg-black/15 transition-colors cursor-pointer"
+                      >
+                        Copy Link
+                      </button>
+                    </div>
+                    {igShareStatus && (
+                      <div className="text-[10px] font-semibold text-emerald-700 text-center">
+                        {igShareStatus}
+                      </div>
+                    )}
+                  </div>
+                </div>
             </div>
           </div>
           </div>
@@ -2025,30 +2214,58 @@ export default function SquadGameArena({
                     <button
                       type="button"
                       onClick={() => handleShareRoastSocial('whatsapp')}
-                      className="py-2 px-2.5 rounded-xl bg-[#25D366] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
+                      className="py-2 px-2 rounded-xl bg-[#25D366] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
                     >
                       WhatsApp
                     </button>
                     <button
                       type="button"
                       onClick={() => handleShareRoastSocial('instagram')}
-                      className="py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
+                      className="py-2 px-2 rounded-xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
                     >
                       Instagram
                     </button>
                     <button
                       type="button"
+                      onClick={() => handleShareRoastSocial('youtube')}
+                      className="py-2 px-2 rounded-xl bg-[#FF0000] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
+                    >
+                      YT Shorts
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleShareRoastSocial('snapchat')}
+                      className="py-2 px-2 rounded-xl bg-[#FFFC00] text-[#111111] text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
+                    >
+                      Snapchat
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleShareRoastSocial('facebook')}
+                      className="py-2 px-2 rounded-xl bg-[#1877F2] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
+                    >
+                      Facebook
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => handleShareRoastSocial('x')}
-                      className="py-2 px-2.5 rounded-xl bg-[#141416] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-85 transition-opacity cursor-pointer text-center"
+                      className="py-2 px-2 rounded-xl bg-[#141416] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-85 transition-opacity cursor-pointer text-center"
                     >
                       X / Twitter
                     </button>
                     <button
                       type="button"
                       onClick={() => handleShareRoastSocial('telegram')}
-                      className="py-2 px-2.5 rounded-xl bg-[#229ED9] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
+                      className="py-2 px-2 rounded-xl bg-[#229ED9] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer text-center"
                     >
                       Telegram
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadPoster}
+                      className="py-2 px-2 rounded-xl bg-[#EAE7E1] text-[#141416] text-[10px] font-bold uppercase tracking-wider hover:bg-black/15 transition-colors cursor-pointer text-center"
+                    >
+                      Save PNG
                     </button>
                   </div>
                   {igShareStatus && (

@@ -293,8 +293,6 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-4">
             <a
               href={BUCKETLISTT_BASE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
               onClick={() => incrementMetric('bucketlisttClicks')}
               className="inline-flex items-center gap-1.5 bg-white text-[#111111] text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-full hover:bg-[#FF3B30] hover:text-white transition-colors"
             >

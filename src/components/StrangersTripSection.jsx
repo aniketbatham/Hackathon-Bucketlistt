@@ -251,7 +251,7 @@ export default function StrangersTripSection({ onIncrementMetric, onBackHome }) 
 
   const handleBookSolo = () => {
     onIncrementMetric('bucketlisttClicks');
-    window.open(mission.bucketlisttUrl, '_blank', 'noopener,noreferrer');
+    window.location.assign(mission.bucketlisttUrl);
   };
 
   const scrollToBlock = (id) => {
