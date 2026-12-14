@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { MISSIONS, ROAST_BADGES } from '../data/missions';
 import { WHATSAPP_EMOJI_CATEGORIES } from '../data/whatsappEmojis';
-import { downloadStoryPoster } from '../utils/posterGenerator';
+import { downloadStoryPoster, generateStoryPosterBlob } from '../utils/posterGenerator';
 import {
   fetchSquadChallengeRemote,
   saveSquadChallengeRemote,
@@ -901,11 +901,68 @@ export default function SquadGameArena({
     )}`;
     onIncrementMetric('cardsShared');
 
+    // Generate the actual 9:16 Team Badge Card PNG File so it can be attached directly
+    const blob = await generateStoryPosterBlob({
+      squadName,
+      mission,
+      players,
+      votes: roastVotes,
+      badges: squadBadges,
+    });
+    const fileName = `Bucketlistt-${mission.shortLabel.replace(/\s+/g, '-')}-Badges.png`;
+    const posterFile = blob ? new File([blob], fileName, { type: 'image/png' }) : null;
+
+    // 1. Native File Share (Mobile / Supported Desktops): attaches the Badge Card PNG directly!
+    if (
+      posterFile &&
+      navigator.share &&
+      navigator.canShare &&
+      navigator.canShare({ files: [posterFile] })
+    ) {
+      try {
+        await navigator.share({
+          title: `${squadName} — @bucketlistt Squad Verdict`,
+          text,
+          files: [posterFile],
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+        // Fall through to browser share + image clipboard fallback
+      }
+    }
+
+    // 2. Desktop Fallback: Copy actual Badge Card PNG image + caption to clipboard & download PNG
+    let copiedImage = false;
+    if (blob && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        copiedImage = true;
+      } catch {
+        // Fallback to text copy below
+      }
+    }
+    if (!copiedImage) {
+      try {
+        await navigator.clipboard?.writeText(text);
+      } catch {
+        // Ignore clipboard errors
+      }
+    }
+
+    downloadStoryPoster({ squadName, mission, players, votes: roastVotes, badges: squadBadges });
+    setIgShareStatus(
+      copiedImage
+        ? 'Team Badge Card image copied (Ctrl+V / Cmd+V to paste) & PNG downloaded!'
+        : 'Team Badge Card PNG downloaded & caption copied — attach it in your post!'
+    );
+    setTimeout(() => setIgShareStatus(''), 4000);
+
+    if (platform === 'native') return;
     if (platform === 'whatsapp') {
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
       return;
     }
-
     if (platform === 'x') {
       window.open(
         `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`,
@@ -914,7 +971,6 @@ export default function SquadGameArena({
       );
       return;
     }
-
     if (platform === 'telegram') {
       window.open(
         `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`,
@@ -923,7 +979,6 @@ export default function SquadGameArena({
       );
       return;
     }
-
     if (platform === 'facebook') {
       window.open(
         `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
@@ -934,53 +989,15 @@ export default function SquadGameArena({
       );
       return;
     }
-
-    if (platform === 'youtube' || platform === 'snapchat') {
-      try {
-        await navigator.clipboard?.writeText(text);
-      } catch {
-        // Ignore clipboard errors
-      }
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: `${squadName} — @bucketlistt`, text, url: shareUrl });
-          return;
-        } catch {
-          // Fall back
-        }
-      }
-      setIgShareStatus(`Reel caption & @bucketlistt tag copied for ${platform.toUpperCase()}!`);
-      setTimeout(() => setIgShareStatus(''), 3000);
-      window.open(
-        platform === 'youtube' ? 'https://www.youtube.com/shorts' : 'https://www.snapchat.com/',
-        '_blank',
-        'noopener,noreferrer'
-      );
+    if (platform === 'youtube') {
+      window.open('https://www.youtube.com/shorts', '_blank', 'noopener,noreferrer');
       return;
     }
-
+    if (platform === 'snapchat') {
+      window.open('https://www.snapchat.com/', '_blank', 'noopener,noreferrer');
+      return;
+    }
     if (platform === 'instagram') {
-      // Download 9:16 Story PNG + copy caption + open Instagram / native share sheet on mobile
-      downloadStoryPoster({ squadName, mission, players, votes: roastVotes, badges: squadBadges });
-      try {
-        await navigator.clipboard?.writeText(text);
-      } catch {
-        // Ignore clipboard errors
-      }
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: `${squadName} — @bucketlistt Verdict`,
-            text,
-            url: shareUrl,
-          });
-          return;
-        } catch {
-          // Fall back to opening Instagram
-        }
-      }
-      setIgShareStatus('Story Card downloaded & caption copied!');
-      setTimeout(() => setIgShareStatus(''), 3000);
       window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
     }
   };
@@ -2198,11 +2215,12 @@ export default function SquadGameArena({
 
               <div className="mt-6 space-y-2.5">
                 <button
-                  onClick={handleDownloadPoster}
+                  type="button"
+                  onClick={() => handleShareRoastSocial('native')}
                   className="w-full py-3.5 rounded-full bg-[#141416] text-white font-semibold text-[11px] tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:bg-black/85 transition-colors cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  Download 9:16 IG Story Card
+                  <Share2 className="w-3.5 h-3.5" />
+                  Post Team Badge Card (Image + Caption)
                 </button>
 
                 {/* 1-Click Direct Social & Group Advertising Share */}

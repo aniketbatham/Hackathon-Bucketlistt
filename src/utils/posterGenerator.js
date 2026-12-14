@@ -1,10 +1,6 @@
 import { ROAST_BADGES } from '../data/missions';
 
-/**
- * Generates a crisp 1080x1920 (9:16 Instagram Story) PNG Roast/Mission Card
- * and triggers an instant download on mobile or desktop.
- */
-export function downloadStoryPoster({ squadName, mission, players, votes, badges = ROAST_BADGES }) {
+function renderStoryPosterCanvas({ squadName, mission, players, votes, badges = ROAST_BADGES }) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1920;
@@ -21,7 +17,7 @@ export function downloadStoryPoster({ squadName, mission, players, votes, badges
   // Header brand tag
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.font = '600 28px Inter, system-ui, sans-serif';
-  ctx.fillText('BUCKETLISTT · FRAIDY-CAT MISSION DEBRIEF', 80, 120);
+  ctx.fillText('BUCKETLISTT · SQUAD MISSION VERDICT', 80, 120);
 
   // Giant Mission Title
   ctx.fillStyle = '#FFFFFF';
@@ -63,15 +59,13 @@ export function downloadStoryPoster({ squadName, mission, players, votes, badges
   y += 65;
   ctx.fillStyle = '#FF3B30';
   ctx.font = '700 26px Inter, system-ui, sans-serif';
-  ctx.fillText('THE OFFICIAL ROAST VERDICT', 80, y);
+  ctx.fillText('THE OFFICIAL SQUAD VERDICT', 80, y);
   y += 45;
 
   const list = players.slice(0, 6);
   list.forEach((player) => {
-    const badgeId =
-      votes[player.id] ||
-      (player.status === 'fraidy-cat' ? 'fraidy-cat' : player.status === 'locked' ? 'sher' : 'fraidy-cat');
-    const badge = badges.find((b) => b.id === badgeId) || badges[0] || ROAST_BADGES[0];
+    const badgeId = votes[player.id];
+    const badge = badgeId ? badges.find((b) => b.id === badgeId) || null : null;
 
     // Card background
     ctx.fillStyle = '#17171B';
@@ -87,20 +81,22 @@ export function downloadStoryPoster({ squadName, mission, players, votes, badges
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     ctx.font = '500 24px Inter, system-ui, sans-serif';
     ctx.fillText(
-      badge.id === 'sher'
-        ? 'Survived without flaking · Immune'
-        : 'Redeemable ONLY on next Bucketlistt trip',
+      !badge
+        ? 'Awaiting final squad votes'
+        : badge.id === 'sher'
+          ? 'Survived without flaking · Immune'
+          : 'Redeemable ONLY on next Bucketlistt trip',
       120,
       y + 114
     );
 
     // Badge Pill on Right
-    ctx.fillStyle = badge.color;
+    ctx.fillStyle = badge ? badge.color : '#2C2C32';
     roundRect(ctx, 640, y + 42, 325, 70, 35);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 25px Inter, system-ui, sans-serif';
-    ctx.fillText(`${badge.emoji} ${badge.label}`, 665, y + 86);
+    ctx.font = '800 23px Inter, system-ui, sans-serif';
+    ctx.fillText(badge ? `${badge.emoji} ${badge.label}` : 'AWAITING VOTE', 662, y + 86);
 
     y += 182;
   });
@@ -115,10 +111,26 @@ export function downloadStoryPoster({ squadName, mission, players, votes, badges
   ctx.fillText('DON’T LET YOUR TRIP DIE IN THE GROUP CHAT.', 125, 1742);
   ctx.fillStyle = '#FF3B30';
   ctx.font = '700 28px Inter, system-ui, sans-serif';
-  ctx.fillText('BOOK WITH 10% AT BUCKETLISTT.COM · #TheNextBet', 125, 1790);
+  ctx.fillText('TAG @BUCKETLISTT · BUCKETLISTT.COM · #TheNextBet', 125, 1790);
 
+  return canvas;
+}
+
+export function generateStoryPosterBlob(params) {
+  const canvas = renderStoryPosterCanvas(params);
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), 'image/png');
+  });
+}
+
+/**
+ * Generates a crisp 1080x1920 (9:16 Instagram Story) PNG Roast/Mission Card
+ * and triggers an instant download on mobile or desktop.
+ */
+export function downloadStoryPoster(params) {
+  const canvas = renderStoryPosterCanvas(params);
   const link = document.createElement('a');
-  link.download = `SquadBet-${mission.shortLabel.replace(/\s+/g, '-')}-Roast.png`;
+  link.download = `SquadBet-${params.mission.shortLabel.replace(/\s+/g, '-')}-Roast.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
