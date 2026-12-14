@@ -186,38 +186,45 @@ export default function ReelGalleryRing({
             {/* Row 1: Moves Left */}
             <div>
               <div
-                className="animate-snake-left gap-4 sm:gap-5 px-2"
+                className="animate-snake-left flex items-center"
                 style={{
                   animationPlayState: snakeHover ? 'paused' : 'running',
                 }}
               >
-                {[...SQUAD_REELS.slice(0, 5), ...SQUAD_REELS.slice(0, 5)].map((reel, idx) => (
+                {[0, 1].map((copyIdx) => (
                   <div
-                    key={`row1-${reel.id}-${idx}`}
-                    onClick={() => setSelectedReel(reel)}
-                    className="relative w-[220px] sm:w-[270px] h-[270px] sm:h-[320px] shrink-0 rounded-2xl overflow-hidden bg-[#EAE7E1] border border-black/10 shadow-[0_12px_30px_rgba(0,0,0,0.08)] cursor-pointer group"
+                    key={`row1-copy-${copyIdx}`}
+                    className="flex items-center gap-4 sm:gap-5 pr-4 sm:pr-5 shrink-0"
                   >
-                    <img
-                      src={reel.image}
-                      alt={reel.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      draggable={false}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-[#141416] text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
-                      {reel.city}
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md text-[#141416] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-[#EA493A] group-hover:text-white transition-all">
-                        <Play className="w-4 h-4 fill-current ml-0.5" />
+                    {SQUAD_REELS.slice(0, 5).map((reel) => (
+                      <div
+                        key={`row1-${copyIdx}-${reel.id}`}
+                        onClick={() => setSelectedReel(reel)}
+                        className="relative w-[220px] sm:w-[270px] h-[270px] sm:h-[320px] shrink-0 rounded-2xl overflow-hidden bg-[#EAE7E1] border border-black/10 shadow-[0_12px_30px_rgba(0,0,0,0.08)] cursor-pointer group"
+                      >
+                        <img
+                          src={reel.image}
+                          alt={reel.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          draggable={false}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-[#141416] text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
+                          {reel.city}
+                        </div>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md text-[#141416] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-[#EA493A] group-hover:text-white transition-all">
+                            <Play className="w-4 h-4 fill-current ml-0.5" />
+                          </div>
+                        </div>
+                        <div className="absolute bottom-3 inset-x-3 text-white">
+                          <div className="text-xs font-semibold leading-tight line-clamp-1">
+                            {reel.title}
+                          </div>
+                          <div className="text-[10px] text-white/75 mt-0.5">{reel.creator}</div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="absolute bottom-3 inset-x-3 text-white">
-                      <div className="text-xs font-semibold leading-tight line-clamp-1">
-                        {reel.title}
-                      </div>
-                      <div className="text-[10px] text-white/75 mt-0.5">{reel.creator}</div>
-                    </div>
+                    ))}
                   </div>
                 ))}
               </div>
@@ -226,38 +233,45 @@ export default function ReelGalleryRing({
             {/* Row 2: Moves Right (Opposite Direction) */}
             <div>
               <div
-                className="animate-snake-right gap-4 sm:gap-5 px-2"
+                className="animate-snake-right flex items-center"
                 style={{
                   animationPlayState: snakeHover ? 'paused' : 'running',
                 }}
               >
-                {[...SQUAD_REELS.slice(5, 10), ...SQUAD_REELS.slice(5, 10)].map((reel, idx) => (
+                {[0, 1].map((copyIdx) => (
                   <div
-                    key={`row2-${reel.id}-${idx}`}
-                    onClick={() => setSelectedReel(reel)}
-                    className="relative w-[220px] sm:w-[270px] h-[270px] sm:h-[320px] shrink-0 rounded-2xl overflow-hidden bg-[#EAE7E1] border border-black/10 shadow-[0_12px_30px_rgba(0,0,0,0.08)] cursor-pointer group"
+                    key={`row2-copy-${copyIdx}`}
+                    className="flex items-center gap-4 sm:gap-5 pr-4 sm:pr-5 shrink-0"
                   >
-                    <img
-                      src={reel.image}
-                      alt={reel.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      draggable={false}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-[#141416] text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
-                      {reel.city}
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md text-[#141416] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-[#EA493A] group-hover:text-white transition-all">
-                        <Play className="w-4 h-4 fill-current ml-0.5" />
+                    {SQUAD_REELS.slice(5, 10).map((reel) => (
+                      <div
+                        key={`row2-${copyIdx}-${reel.id}`}
+                        onClick={() => setSelectedReel(reel)}
+                        className="relative w-[220px] sm:w-[270px] h-[270px] sm:h-[320px] shrink-0 rounded-2xl overflow-hidden bg-[#EAE7E1] border border-black/10 shadow-[0_12px_30px_rgba(0,0,0,0.08)] cursor-pointer group"
+                      >
+                        <img
+                          src={reel.image}
+                          alt={reel.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          draggable={false}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-[#141416] text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
+                          {reel.city}
+                        </div>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md text-[#141416] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-[#EA493A] group-hover:text-white transition-all">
+                            <Play className="w-4 h-4 fill-current ml-0.5" />
+                          </div>
+                        </div>
+                        <div className="absolute bottom-3 inset-x-3 text-white">
+                          <div className="text-xs font-semibold leading-tight line-clamp-1">
+                            {reel.title}
+                          </div>
+                          <div className="text-[10px] text-white/75 mt-0.5">{reel.creator}</div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="absolute bottom-3 inset-x-3 text-white">
-                      <div className="text-xs font-semibold leading-tight line-clamp-1">
-                        {reel.title}
-                      </div>
-                      <div className="text-[10px] text-white/75 mt-0.5">{reel.creator}</div>
-                    </div>
+                    ))}
                   </div>
                 ))}
               </div>

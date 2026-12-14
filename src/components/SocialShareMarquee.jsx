@@ -101,35 +101,37 @@ export default function SocialShareMarquee({
         <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white to-transparent z-10" />
 
         <div
-          className="animate-snake-left gap-3 px-2"
+          className="animate-snake-left flex items-center"
           style={{
-            animationDuration: '18s',
+            animationDuration: '16s',
             animationPlayState: paused ? 'paused' : 'running',
           }}
         >
-          {[...items, ...items].map((app, idx) => (
-            <button
-              key={`${app.id}-${idx}`}
-              type="button"
-              aria-label={app.label}
-              title={app.label}
-              onClick={() => (app.isExtra ? extraAction.onClick() : onShare(app.id))}
-              className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center shadow-sm hover:scale-110 active:scale-95 transition-transform cursor-pointer ${
-                app.isExtra
-                  ? 'bg-[#EAE7E1] text-[#141416]'
-                  : app.bg
-              }`}
-            >
-              {app.isExtra ? (
-                extraAction.id === 'save' ? (
-                  <Download className="w-4 h-4" />
-                ) : (
-                  <Link2 className="w-4 h-4" />
-                )
-              ) : (
-                app.svg
-              )}
-            </button>
+          {[0, 1].map((copyIdx) => (
+            <div key={copyIdx} className="flex items-center gap-7 pr-7 shrink-0">
+              {items.map((app) => (
+                <button
+                  key={`${copyIdx}-${app.id}`}
+                  type="button"
+                  aria-label={app.label}
+                  title={app.label}
+                  onClick={() => (app.isExtra ? extraAction.onClick() : onShare(app.id))}
+                  className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center shadow-sm hover:scale-110 active:scale-95 transition-transform cursor-pointer ${
+                    app.isExtra ? 'bg-[#EAE7E1] text-[#141416]' : app.bg
+                  }`}
+                >
+                  {app.isExtra ? (
+                    extraAction.id === 'save' ? (
+                      <Download className="w-4 h-4" />
+                    ) : (
+                      <Link2 className="w-4 h-4" />
+                    )
+                  ) : (
+                    app.svg
+                  )}
+                </button>
+              ))}
+            </div>
           ))}
         </div>
       </div>
